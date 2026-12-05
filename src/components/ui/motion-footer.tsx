@@ -600,8 +600,8 @@ export function CinematicFooter() {
 
               <MagneticButton
                 as="a"
-                href="#team"
-                onClick={(e) => smoothScrollToTarget(e, "#team")}
+                href="#join-orbit"
+                onClick={(e) => smoothScrollToTarget(e, "#join-orbit")}
                 className="footer-glass-pill w-full sm:w-auto px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-[#F5F7F6] font-bold text-xs sm:text-sm tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2.5 group"
               >
                 <Sparkles className="w-4 h-4 text-[#62E8C5] transition-transform duration-300 group-hover:rotate-12" />

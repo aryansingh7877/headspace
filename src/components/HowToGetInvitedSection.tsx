@@ -49,7 +49,7 @@ export default function HowToGetInvitedSection({
   return (
     <section
       id={id}
-      className="relative w-full h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px] xl:h-[640px] flex items-center bg-[#F5FFFC] text-[#080C0A] overflow-hidden"
+      className="relative w-full h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px] xl:h-[640px] flex items-center bg-[#F6F2EA] text-[#080C0A] overflow-hidden"
     >
       {/* Straight theme-based gradient horizontal line extending into the curved image cusp */}
       <div

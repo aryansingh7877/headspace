@@ -32,7 +32,21 @@ export default function HeroSection() {
         {/* CTA Button */}
         <div className="anim-cta">
           <a
-            href="#explore"
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault()
+              const target = document.getElementById('about')
+              if (!target) return
+              const scroller = document.querySelector('.ffm-page')
+              if (scroller) {
+                const top =
+                  scroller.scrollTop +
+                  (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top)
+                scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+              } else {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+            }}
             className="inline-flex items-center gap-2.5 bg-[#111111] text-[#FFFFFF] font-bold text-xs sm:text-sm px-6 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-md shadow-black/10 hover:shadow-xl hover:shadow-black/20 hover:scale-[1.03] active:scale-[0.98] group cursor-pointer transition-all duration-300 font-manrope"
           >
             <span>EXPLORE HEADSPACE</span>

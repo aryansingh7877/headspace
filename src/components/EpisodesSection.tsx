@@ -1,404 +1,556 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ExternalLink,
-  X,
-  ArrowRight,
-} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ExternalLink, Play, X } from "lucide-react";
 
 export interface EpisodeItem {
   id: string;
+  index: string;
   number: string;
   title: string;
+  shortTitle: string;
+  guest: string;
+  info: string;
   tag: string;
-  progressPercent: number;
   thumbnailUrl: string;
   fallbackThumbnailUrl: string;
   videoUrl: string;
 }
 
-const EPISODES_DATA: EpisodeItem[] = [
+const EPISODES: EpisodeItem[] = [
   {
     id: "z3V6Rdbwy-Y",
+    index: "01",
     number: "EPISODE 01",
     title: "Beyond Marks and Degrees: Communication that Builds Successful Careers",
+    shortTitle: "Beyond Marks & Degrees",
+    guest: "Ms. Srutha Keerthi R · GTM Strategy Manager, Databricks India",
+    info: "Talk, Think, Transform — why communication, curiosity, and real-world readiness matter beyond classroom grades.",
     tag: "CAREER & COMMUNICATION",
-    progressPercent: 85,
     thumbnailUrl: "https://img.youtube.com/vi/z3V6Rdbwy-Y/maxresdefault.jpg",
     fallbackThumbnailUrl: "https://img.youtube.com/vi/z3V6Rdbwy-Y/hqdefault.jpg",
     videoUrl: "https://www.youtube.com/watch?v=z3V6Rdbwy-Y",
   },
   {
     id: "gBi8D2Y3oHo",
+    index: "02",
     number: "EPISODE 02",
-    title: "Beyond Marks and Degrees: Communication that Builds Successful Careers | Episode 02",
+    title: "Beyond Marks and Degrees: Communication that Builds Successful Careers | Part 02",
+    shortTitle: "Beyond Marks & Degrees",
+    guest: "Ms. Srutha Keerthi R · GTM Strategy Manager, Databricks India",
+    info: "Part two of our conversation on bridging MCA-BMSIT&M with the industry, mindset shifts, and speaking with clarity.",
     tag: "LEADERSHIP & MINDSET",
-    progressPercent: 65,
     thumbnailUrl: "https://img.youtube.com/vi/gBi8D2Y3oHo/maxresdefault.jpg",
     fallbackThumbnailUrl: "https://img.youtube.com/vi/gBi8D2Y3oHo/hqdefault.jpg",
     videoUrl: "https://www.youtube.com/watch?v=gBi8D2Y3oHo",
   },
   {
     id: "xpb5u7toN5E",
+    index: "03",
     number: "EPISODE 03",
-    title: "Beyond Marks and Degrees: Communication that Builds Successful Careers | Episode 03",
+    title: "Beyond Marks and Degrees: Communication that Builds Successful Careers | Part 03",
+    shortTitle: "Beyond Marks & Degrees",
+    guest: "Ms. Srutha Keerthi R · GTM Strategy Manager, Databricks India",
+    info: "Concluding the 3T series with practical takeaways for students stepping into corporate teams and building lasting impact.",
     tag: "STUDENT IMPACT",
-    progressPercent: 40,
     thumbnailUrl: "https://img.youtube.com/vi/xpb5u7toN5E/maxresdefault.jpg",
     fallbackThumbnailUrl: "https://img.youtube.com/vi/xpb5u7toN5E/hqdefault.jpg",
     videoUrl: "https://www.youtube.com/watch?v=xpb5u7toN5E",
   },
   {
     id: "zxJzWf_l3ag",
+    index: "04",
     number: "EPISODE 04",
-    title: "The 3S behind Effective Communication and Leadership | Episode 01",
+    title: "The 3S Behind Effective Communication and Leadership",
+    shortTitle: "Simple, Strategic, Seamless",
+    guest: "Dr. Rashmi Prakash · International Soft Skills Trainer",
+    info: "Unpacking the 3S framework behind confident public speaking, everyday leadership, and meaningful conversations.",
     tag: "FOUNDATIONS & CRAFT",
-    progressPercent: 90,
     thumbnailUrl: "https://img.youtube.com/vi/zxJzWf_l3ag/maxresdefault.jpg",
     fallbackThumbnailUrl: "https://img.youtube.com/vi/zxJzWf_l3ag/hqdefault.jpg",
     videoUrl: "https://www.youtube.com/watch?v=zxJzWf_l3ag",
   },
 ];
 
-// 4 repeated sets to create an endless smooth loop
-const REPEATED_CARDS = [
-  ...EPISODES_DATA.map((ep, i) => ({ ...ep, key: `s1-${ep.id}-${i}`, origIndex: i })),
-  ...EPISODES_DATA.map((ep, i) => ({ ...ep, key: `s2-${ep.id}-${i}`, origIndex: i })),
-  ...EPISODES_DATA.map((ep, i) => ({ ...ep, key: `s3-${ep.id}-${i}`, origIndex: i })),
-  ...EPISODES_DATA.map((ep, i) => ({ ...ep, key: `s4-${ep.id}-${i}`, origIndex: i })),
+// 8-card pool (2 full sets of 4 episodes) for seamless continuous 3D wrapping
+const POOL = [
+  ...EPISODES.map((ep, origIdx) => ({ ep, origIdx, key: `a-${ep.id}` })),
+  ...EPISODES.map((ep, origIdx) => ({ ep, origIdx, key: `b-${ep.id}` })),
 ];
 
-export default function EpisodesSection() {
-  const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [hoveredCardKey, setHoveredCardKey] = useState<string | null>(null);
-  const [playingPreviewId, setPlayingPreviewId] = useState<string | null>(null);
-  const [selectedModalVideo, setSelectedModalVideo] = useState<EpisodeItem | null>(null);
-
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
-  const hoverTimerRef = useRef<number | null>(null);
-  const offsetRef = useRef(0);
-  const cycleWidthRef = useRef(0);
-  const lastActiveIndexRef = useRef(0);
-
-  const activeEpisode = EPISODES_DATA[activeEpisodeIndex] || EPISODES_DATA[0];
-
-  // Measure single cycle width (4 cards + gaps)
-  const measureCycle = useCallback(() => {
-    const el1 = cardRefs.current[`s1-${EPISODES_DATA[0].id}-0`];
-    const el2 = cardRefs.current[`s2-${EPISODES_DATA[0].id}-0`];
-    if (el1 && el2) {
-      cycleWidthRef.current = Math.abs(el2.offsetLeft - el1.offsetLeft);
+// Piecewise smooth Hermite/linear interpolation matching exact verified Coverflow gaps
+function lerpStops(absD: number, stops: [number, number][]): number {
+  if (absD <= stops[0][0]) return stops[0][1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [x0, y0] = stops[i];
+    const [x1, y1] = stops[i + 1];
+    if (absD <= x1) {
+      const t = (absD - x0) / (x1 - x0);
+      return y0 + (y1 - y0) * t;
     }
-  }, []);
+  }
+  return stops[stops.length - 1][1];
+}
+
+const X_STOPS: [number, number][] = [
+  [0, 0],
+  [1, 95],
+  [2, 153],
+  [3, 198],
+  [4, 232],
+];
+
+const ROT_STOPS: [number, number][] = [
+  [0, 0],
+  [1, 30],
+  [2, 58],
+  [3, 68],
+  [4, 72],
+];
+
+const SCALE_STOPS: [number, number][] = [
+  [0, 1],
+  [1, 0.8],
+  [2, 0.68],
+  [3, 0.56],
+  [4, 0.48],
+];
+
+const OPACITY_STOPS: [number, number][] = [
+  [0, 1],
+  [1, 0.96],
+  [2, 0.56],
+  [2.55, 0],
+  [4, 0],
+];
+
+function YouTubeTheaterModal({
+  episode,
+  onClose,
+}: {
+  episode: EpisodeItem | null;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    if (!episode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [episode, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {episode && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          data-lenis-prevent
+          onClick={onClose}
+          className="fixed inset-0 z-[9999] bg-black/88 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 md:p-10 font-manrope"
+          role="dialog"
+          aria-modal="true"
+          aria-label={episode.title}
+        >
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0, y: 12 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 12 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-5xl rounded-2xl overflow-hidden border border-[#55E8C7]/45 bg-[#080E0C] shadow-[0_32px_90px_rgba(0,0,0,0.82)] flex flex-col"
+          >
+            <div className="flex items-center justify-between px-5 sm:px-7 py-3.5 bg-[#060A09] border-b border-white/10 text-white gap-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[#55E8C7] shrink-0" />
+                <span className="text-xs font-mono font-bold tracking-widest text-[#55E8C7] uppercase shrink-0">
+                  {episode.number}
+                </span>
+                <span className="text-white/25 hidden sm:inline">·</span>
+                <span className="text-xs sm:text-sm font-semibold text-[#F3F1E9]/90 truncate hidden sm:inline">
+                  {episode.title}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close video player"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#55E8C7] hover:text-[#080C0A] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative w-full aspect-[16/9] bg-black">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${episode.id}?autoplay=1&rel=0&modestbranding=1`}
+                title={episode.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
+
+            <div className="px-5 sm:px-7 py-3 bg-[#060A09] border-t border-white/10 flex items-center justify-between gap-4 text-white">
+              <p className="text-xs text-[#DCE9DF]/70 truncate">
+                With {episode.guest} · {episode.tag}
+              </p>
+              <a
+                href={episode.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-[#55E8C7] hover:underline shrink-0"
+              >
+                <span>Open on YouTube</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
+
+export default function EpisodesSection() {
+  const [activeEpIndex, setActiveEpIndex] = useState(0);
+  const [modalEpisode, setModalEpisode] = useState<EpisodeItem | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const isHoveredRef = useRef(false);
+  const modalOpenRef = useRef(false);
+  const phaseRef = useRef(0);
+  const lastActiveRef = useRef(0);
 
   useEffect(() => {
-    measureCycle();
-    window.addEventListener("resize", measureCycle);
-    return () => window.removeEventListener("resize", measureCycle);
-  }, [measureCycle]);
+    modalOpenRef.current = Boolean(modalEpisode);
+  }, [modalEpisode]);
 
-  // Smooth continuous marquee + Realtime center card detection
   useEffect(() => {
-    let rafId: number;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const total = POOL.length; // 8
+    const speed = 0.105; // Slow, luxurious gallery glide (~9.5s per episode)
+    let rafId = 0;
+    let isVisible = true;
     let lastTime = performance.now();
-    const speed = 36; // Smooth, slow cinematic pace
+
+    const applyLayout = (phase: number) => {
+      let closestIdx = lastActiveRef.current;
+      let minAbsD = Infinity;
+
+      for (let i = 0; i < total; i++) {
+        const el = cardRefs.current[i];
+        const img = imgRefs.current[i];
+        if (!el) continue;
+
+        // Wrap card distance smoothly into [-total/2, +total/2)
+        let d = (i - phase) % total;
+        if (d < -total / 2) d += total;
+        if (d >= total / 2) d -= total;
+
+        const absD = Math.abs(d);
+        const sign = d < 0 ? -1 : 1;
+
+        if (absD < minAbsD) {
+          minAbsD = absD;
+          closestIdx = POOL[i].origIdx;
+        }
+
+        const tx = sign * lerpStops(absD, X_STOPS);
+        const ry = sign * lerpStops(absD, ROT_STOPS);
+        const sc = lerpStops(absD, SCALE_STOPS);
+        const op = lerpStops(absD, OPACITY_STOPS);
+        const isCenterish = absD < 0.42;
+
+        el.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0) perspective(950px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        el.style.opacity = op.toFixed(3);
+        el.style.zIndex = `${Math.round(40 - absD * 10)}`;
+        el.style.pointerEvents = op > 0.2 ? "auto" : "none";
+
+        // Smoothly accent border & glow as card crosses the center spotlight
+        const centerFocus = Math.max(0, 1 - absD / 0.65);
+        el.style.borderColor =
+          centerFocus > 0.05
+            ? `rgba(85, 232, 199, ${(0.25 + centerFocus * 0.75).toFixed(2)})`
+            : "rgba(8, 12, 10, 0.3)";
+        el.style.borderWidth = isCenterish ? "2.5px" : "1px";
+        el.style.boxShadow =
+          centerFocus > 0.1
+            ? `0 32px 72px rgba(6, 42, 36, ${(0.22 + centerFocus * 0.14).toFixed(2)}), 0 0 28px rgba(85, 232, 199, ${(centerFocus * 0.3).toFixed(2)})`
+            : "0 20px 44px rgba(6, 42, 36, 0.2)";
+
+        if (img) {
+          const brightness = 0.44 + Math.max(0, 1 - absD / 0.9) * 0.56;
+          const saturate = 0.78 + Math.max(0, 1 - absD / 0.9) * 0.22;
+          img.style.filter = `brightness(${brightness.toFixed(3)}) saturate(${saturate.toFixed(3)})`;
+        }
+      }
+
+      if (closestIdx !== lastActiveRef.current) {
+        lastActiveRef.current = closestIdx;
+        setActiveEpIndex(closestIdx);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) lastTime = performance.now();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(section);
 
     const tick = (now: number) => {
-      const dt = (now - lastTime) / 1000;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!isHovered && marqueeTrackRef.current) {
-        offsetRef.current -= speed * dt;
-
-        // Loop seamlessly when one full cycle is traversed
-        const cycle = cycleWidthRef.current;
-        if (cycle > 0 && Math.abs(offsetRef.current) >= cycle) {
-          offsetRef.current += cycle;
-        }
-
-        marqueeTrackRef.current.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
-
-        // Calculate card closest to the horizontal center of the screen
-        const screenCenterX = window.innerWidth / 2;
-        let closestIndex = lastActiveIndexRef.current;
-        let minDistance = Infinity;
-
-        Object.entries(cardRefs.current).forEach(([key, el]) => {
-          if (!el) return;
-          const rect = el.getBoundingClientRect();
-          const cardCenterX = rect.left + rect.width / 2;
-          const dist = Math.abs(screenCenterX - cardCenterX);
-
-          if (dist < minDistance) {
-            minDistance = dist;
-            const match = key.match(/s\d+-.*-(\d+)/);
-            if (match) {
-              closestIndex = parseInt(match[1], 10);
-            }
-          }
-        });
-
-        if (closestIndex !== lastActiveIndexRef.current) {
-          lastActiveIndexRef.current = closestIndex;
-          setActiveEpisodeIndex(closestIndex);
-        }
+      if (isVisible && !isHoveredRef.current && !modalOpenRef.current && !prefersReduced) {
+        phaseRef.current = (phaseRef.current + speed * dt) % total;
+        applyLayout(phaseRef.current);
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
+    // Initial placement
+    applyLayout(0);
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isHovered]);
 
-  // Hover card: pause scroll, update left-side heading, and play video preview
-  const handleMouseEnterCard = (item: EpisodeItem, key: string, origIndex: number) => {
-    setIsHovered(true);
-    setHoveredCardKey(key);
-    setActiveEpisodeIndex(origIndex);
-
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = window.setTimeout(() => {
-      setPlayingPreviewId(item.id);
-    }, 180);
-  };
-
-  const handleMouseLeaveCard = () => {
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    setPlayingPreviewId(null);
-    setHoveredCardKey(null);
-    setIsHovered(false);
-  };
-
-  // Close modal on Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedModalVideo(null);
+    return () => {
+      cancelAnimationFrame(rafId);
+      io.disconnect();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  const activeEp = EPISODES[activeEpIndex] || EPISODES[0];
 
   return (
     <section
+      ref={sectionRef}
       id="podcast"
-      className="relative z-20 w-full min-h-screen flex flex-col justify-between pt-20 pb-14 sm:pt-28 sm:pb-18 overflow-hidden font-manrope text-[#111111] selection:bg-[#111111] selection:text-[#55E8C7]"
+      aria-labelledby="episodes-heading"
+      className="relative z-20 w-full py-20 sm:py-24 lg:py-28 overflow-hidden font-manrope text-[#080C0A] select-none selection:bg-[#080C0A] selection:text-[#55E8C7]"
       style={{
         background:
-          "linear-gradient(180deg, #55E8C7 0%, #6beccf 16%, #8ef2dc 36%, #bbf7ea 60%, #e1fcf4 82%, #F5FFFC 100%)",
+          "linear-gradient(180deg, #55E8C7 0%, #71EED2 22%, #A6F5E3 48%, #DCEFE8 76%, #F6F2EA 100%)",
       }}
     >
-      {/* ========================================================================= */}
-      {/* 1. LEFT-ALIGNED HEADING (UPDATES AS CENTER VIDEO COMES)                   */}
-      {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 mb-8 sm:mb-10 text-left">
-        
-        {/* Category Indicator matching Hero eyebrow */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
-          <span className="text-xs font-bold tracking-[0.24em] uppercase text-[#111111]/85 font-manrope">
-            {activeEpisode.tag}
+      <style>{`
+        @keyframes hs-eq-pulse {
+          0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+          50% { transform: scaleY(1); opacity: 1; }
+        }
+        .hs-eq-bar {
+          transform-origin: center;
+          animation: hs-eq-pulse 1.2s ease-in-out infinite;
+        }
+        .hs-originals-watermark {
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.8) 0%,
+            rgba(255, 255, 255, 0.56) 62%,
+            rgba(255, 255, 255, 0.14) 100%
+          );
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          color: transparent;
+          filter: drop-shadow(0 2px 18px rgba(6, 42, 36, 0.06));
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hs-eq-bar { animation: none !important; }
+        }
+      `}</style>
+
+      {/* ===================================================================== */}
+      {/* 1. ASYMMETRIC EDITORIAL HEADER (CALM, STATIC, ALIGNED WITH SITE GRID) */}
+      {/* ===================================================================== */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 mb-12 sm:mb-16 lg:mb-20">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C1411] text-[#F3F1E9] text-[10.5px] font-mono font-bold tracking-[0.2em] uppercase mb-5 shadow-md">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#55E8C7] animate-pulse" />
+          <span>HEADSPACE PODCAST · ON AIR</span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-end">
+          <div className="lg:col-span-7 text-left">
+            <h2
+              id="episodes-heading"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-extrabold tracking-[-0.038em] text-[#080C0A] leading-[1.04]"
+            >
+              Real Voices.
+              <br />
+              <span className="text-[#062A24]/75">Unfiltered Ideas</span>
+              <span className="text-white">.</span>
+            </h2>
+          </div>
+
+          {/* Live Video Details (updates automatically on center glide or card hover) */}
+          <div className="lg:col-span-5 text-left flex flex-col items-start justify-end lg:border-l lg:border-[#062A24]/20 lg:pl-7 min-h-[116px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeEp.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-md text-left"
+              >
+                <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.18em] text-black mb-1.5">
+                  {activeEp.tag}
+                </div>
+
+                <h3 className="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-black leading-snug">
+                  {activeEp.shortTitle}
+                </h3>
+
+                <p className="mt-1 text-xs sm:text-[13.5px] text-black font-bold leading-[1.6]">
+                  {activeEp.info}
+                </p>
+
+                <p className="mt-2 text-[10.5px] font-mono font-bold uppercase tracking-[0.12em] text-black">
+                  {activeEp.guest}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Stage Wrapper: Cards pulled lower (pt-*) so ORIGINALS displays boldly & clearly above them */}
+      <div
+        className="relative z-10 w-full pt-12 sm:pt-20 md:pt-24 lg:pt-28"
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+        }}
+      >
+        {/* Clearly Visible Monumental ORIGINALS Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 flex justify-center overflow-hidden z-0"
+        >
+          <span className="hs-originals-watermark text-[17.5vw] font-extrabold tracking-[-0.035em] leading-[0.88] uppercase whitespace-nowrap">
+            ORIGINALS
           </span>
         </div>
 
-        {/* Dynamic Left-Aligned Heading in Hero typography */}
-        <div className="min-h-[58px] sm:min-h-[72px] flex items-center">
-          <AnimatePresence mode="wait">
-            <motion.h2
-              key={activeEpisode.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-[#111111] font-manrope leading-[1.2] max-w-4xl"
+        {/* Continuous Automatic Infinite 3D Curved Cinema Coverflow */}
+        <div className="relative z-10 w-full h-[220px] sm:h-[285px] md:h-[315px] lg:h-[340px] flex items-center justify-center">
+          {POOL.map(({ ep, origIdx, key }, i) => (
+            <div
+              key={key}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              onMouseEnter={() => {
+                lastActiveRef.current = origIdx;
+                setActiveEpIndex(origIdx);
+              }}
+              onClick={() => setModalEpisode(ep)}
+              role="button"
+              tabIndex={i < 4 ? 0 : -1}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setModalEpisode(ep);
+                }
+              }}
+              aria-label={`Play ${ep.title}`}
+              className="group absolute w-[80vw] max-w-[330px] sm:max-w-[420px] md:max-w-[465px] lg:max-w-[500px] xl:max-w-[535px] aspect-[16/9] rounded-[18px] sm:rounded-[20px] overflow-hidden cursor-pointer bg-[#0B1210] border border-solid will-change-transform"
             >
-              {activeEpisode.title}
-            </motion.h2>
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 2. FULL-SCREEN CONTINUOUS MARQUEE CARDS (CLEAN ARTWORK + NETFLIX BAR)    */}
-      {/* ========================================================================= */}
-      <div className="relative w-full overflow-hidden select-none py-2">
-        
-        {/* Subtle Edge Fade Gradients matching Hero mint */}
-        <div className="absolute top-0 bottom-0 left-0 w-8 sm:w-20 bg-gradient-to-r from-[#7eedd5] to-transparent z-20 pointer-events-none" />
-        <div className="absolute top-0 bottom-0 right-0 w-8 sm:w-20 bg-gradient-to-l from-[#7eedd5] to-transparent z-20 pointer-events-none" />
-
-        {/* Marquee Motion Track */}
-        <div
-          ref={marqueeTrackRef}
-          className="flex items-center gap-4 sm:gap-6 w-fit will-change-transform py-3"
-        >
-          {REPEATED_CARDS.map((item) => {
-            const isCardHovered = hoveredCardKey === item.key;
-            const isPlaying = isCardHovered && playingPreviewId === item.id;
-            const isCentered = activeEpisodeIndex === item.origIndex;
-
-            return (
-              <div
-                key={item.key}
+              <img
                 ref={(el) => {
-                  cardRefs.current[item.key] = el;
+                  imgRefs.current[i] = el;
                 }}
-                onMouseEnter={() => handleMouseEnterCard(item, item.key, item.origIndex)}
-                onMouseLeave={handleMouseLeaveCard}
-                onClick={() => setSelectedModalVideo(item)}
-                className={`relative shrink-0 w-[270px] sm:w-[330px] md:w-[380px] aspect-[16/9] rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 transform-gpu bg-black/10 ${
-                  isCardHovered
-                    ? "scale-[1.03] z-30 border-2 border-[#111111] shadow-xl shadow-black/15 ring-2 ring-[#111111]/10"
-                    : isCentered
-                    ? "border-2 border-[#111111]/80 shadow-lg shadow-black/10"
-                    : "border border-black/15 hover:border-black/40 opacity-90 hover:opacity-100 shadow-sm"
-                }`}
-              >
-                {/* VIDEO PLAYS IN CARD ON HOVER (NO OVERLAY TEXT) */}
-                {isPlaying ? (
-                  <div className="absolute inset-0 w-full h-full bg-black">
-                    <iframe
-                      src={`https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${item.id}`}
-                      title={item.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      className="w-full h-full object-cover pointer-events-none scale-105"
-                    />
-                  </div>
-                ) : (
-                  /* CLEAN STATIC YOUTUBE THUMBNAIL (NO TEXT OVERLAY) */
-                  <img
-                    src={item.thumbnailUrl}
-                    alt={item.title}
-                    className="w-full h-full object-cover object-center select-none"
-                    loading="lazy"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (target.src !== item.fallbackThumbnailUrl) {
-                        target.src = item.fallbackThumbnailUrl;
-                      }
-                    }}
-                  />
-                )}
+                src={ep.thumbnailUrl}
+                alt={ep.title}
+                onError={(e) => {
+                  const t = e.currentTarget;
+                  if (t.src !== ep.fallbackThumbnailUrl) t.src = ep.fallbackThumbnailUrl;
+                }}
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                draggable={false}
+              />
 
-                {/* NETFLIX-STYLE CLEAN ACCENT / PROGRESS LINE AT THE BOTTOM (IN BRAND CHARCOAL) */}
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/30 z-20 pointer-events-none">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      isCardHovered || isCentered ? "bg-[#111111]" : "bg-[#111111]/60"
-                    }`}
-                    style={{
-                      width: isCardHovered || isCentered ? "100%" : `${item.progressPercent}%`,
-                    }}
-                  />
-                </div>
+              {/* Hover-revealed PLAY pill (keeps original cover poster readable at rest) */}
+              <div className="pointer-events-none absolute inset-0 bg-[#060B09]/0 group-hover:bg-[#060B09]/40 transition-colors duration-300 flex items-center justify-center">
+                <span className="inline-flex items-center gap-2.5 rounded-full bg-[#55E8C7] text-[#080C0A] px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-[13px] font-mono font-bold tracking-[0.12em] uppercase shadow-[0_14px_34px_rgba(0,0,0,0.5)] opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>PLAY VIDEO</span>
+                </span>
               </div>
-            );
-          })}
+
+              {/* Subtle corner play badge */}
+              <span className="pointer-events-none absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#0C1411]/80 border border-[#55E8C7]/60 text-[#55E8C7] backdrop-blur-md flex items-center justify-center shadow-lg transition-opacity duration-300 group-hover:opacity-0">
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* 3. CONCLUDING LINE: "MANY MORE TO COME..." (CLEAN & MINIMAL)              */}
-      {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 mt-14 sm:mt-18 pt-8 border-t border-[#111111]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
-        
-        {/* Left Side: Statement */}
+      {/* Subtle Mint Equalizer Accent */}
+      <div className="relative z-10 mt-8 sm:mt-10 flex justify-center" aria-hidden="true">
+        <div className="flex items-center gap-1.5 h-5">
+          {[4, 14, 18, 9, 14, 6].map((h, i) => (
+            <span
+              key={i}
+              className="w-1 rounded-full bg-[#24B98A]/80 hs-eq-bar"
+              style={{ height: `${h}px`, animationDelay: `${i * 0.14}s` }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Concluding Editorial Bar: "Many more to come..." + Subscribe CTA */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 mt-10 sm:mt-12 pt-7 border-t border-[#080C0A]/15 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#111111]" />
-          <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#111111] font-manrope tracking-[-0.03em]">
-            Many more to come<span className="text-[#111111]/40">...</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#080C0A]" />
+          <h3 className="text-xl sm:text-2xl md:text-[28px] font-extrabold text-[#080C0A] tracking-[-0.03em]">
+            Many more to come<span className="text-[#080C0A]/35">...</span>
           </h3>
         </div>
 
-        {/* Right Side: Channel Subscribe Button in Hero Button Style */}
         <a
           href="https://www.youtube.com/@HeadSpaceClub"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-manrope font-bold tracking-wider uppercase text-white bg-[#111111] hover:bg-black px-6 sm:px-7 py-3 sm:py-3.5 rounded-full transition-all duration-300 shadow-md shadow-black/10 hover:shadow-xl hover:shadow-black/20 hover:scale-[1.03] active:scale-[0.98]"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-[#080C0A] hover:bg-[#062A24] text-white pl-2 pr-6 py-2 shadow-[0_12px_28px_rgba(6,42,36,0.18)] hover:shadow-[0_16px_38px_rgba(6,42,36,0.26)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shrink-0"
         >
-          <span>Subscribe on YouTube</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <span className="w-8 h-8 rounded-full bg-[#55E8C7] text-[#080C0A] flex items-center justify-center">
+            <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
+          <span className="text-xs font-mono font-bold uppercase tracking-[0.14em]">
+            Subscribe on YouTube
+          </span>
         </a>
       </div>
 
-      {/* ========================================================================= */}
-      {/* 4. THEATER MODAL (FULL SOUND & CONTROLS WHEN CLICKED)                     */}
-      {/* ========================================================================= */}
-      <AnimatePresence>
-        {selectedModalVideo && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setSelectedModalVideo(null)}
-            className="fixed inset-0 z-50 bg-[#05080d]/94 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-6 md:p-10"
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0, y: 10 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 10 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl rounded-2xl overflow-hidden border border-[#55E8C7]/50 bg-[#06251F] shadow-2xl flex flex-col"
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between px-5 sm:px-7 py-3.5 bg-[#05080d]/90 border-b border-white/10 text-white">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-[#55E8C7]" />
-                  <span className="text-xs font-mono font-bold tracking-widest text-[#55E8C7] uppercase">
-                    {selectedModalVideo.tag}
-                  </span>
-                  <span className="text-white/30 hidden sm:inline">•</span>
-                  <span className="text-xs sm:text-sm font-semibold text-white/90 line-clamp-1 hidden sm:inline">
-                    {selectedModalVideo.title}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => setSelectedModalVideo(null)}
-                  aria-label="Close modal"
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#55E8C7] hover:text-[#111111] text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* 16:9 YouTube Player with Audio & Controls */}
-              <div className="relative w-full aspect-[16/9] bg-black">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${selectedModalVideo.id}?autoplay=1&rel=0&modestbranding=1`}
-                  title={selectedModalVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
-
-              {/* Modal Footer */}
-              <div className="px-5 sm:px-7 py-3 bg-[#05080d]/90 border-t border-white/10 flex items-center justify-between text-white">
-                <p className="text-xs text-white/70 font-light line-clamp-1">
-                  {selectedModalVideo.title}
-                </p>
-                <a
-                  href={selectedModalVideo.videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#55E8C7] hover:underline shrink-0 ml-4"
-                >
-                  <span>Open in YouTube</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Full-Viewport Portaled YouTube Player */}
+      <YouTubeTheaterModal
+        episode={modalEpisode}
+        onClose={() => setModalEpisode(null)}
+      />
     </section>
   );
 }

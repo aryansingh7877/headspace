@@ -8,7 +8,6 @@ import {
   GalleryCol,
   GalleryContainer,
 } from "@/components/ui/animated-gallery"
-import { ArrowRight } from "lucide-react"
 
 // ============================================================================
 // REAL HEADSPACE PHOTOGRAPHS FROM PUBLIC DIRECTORY
@@ -96,14 +95,14 @@ export default function BeyondConversationsSection() {
   return (
     <section
       id="gallery"
-      className="relative w-full bg-[#F5FFFC] font-manrope text-[#080C0A] selection:bg-[#111111] selection:text-[#55E8C7]"
+      className="relative w-full bg-[#F6F2EA] font-manrope text-[#080C0A] selection:bg-[#111111] selection:text-[#55E8C7]"
     >
       {/* Seamless Top Entrance Ramp from #F5FFFC (Episodes) into Hero Mint (#55E8C7) */}
       <div
         className="w-full h-24 sm:h-32 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, #F5FFFC 0%, #e4fcf5 24%, #b5f5e6 52%, #7eedd5 78%, #55E8C7 100%)",
+            "linear-gradient(180deg, #F6F2EA 0%, #e6f2eb 24%, #b5f5e6 52%, #7eedd5 78%, #55E8C7 100%)",
         }}
         aria-hidden="true"
       />
@@ -116,7 +115,7 @@ export default function BeyondConversationsSection() {
           className="h-screen w-full flex flex-col justify-between overflow-hidden pt-20 sm:pt-24 pb-4 sm:pb-6 px-4 sm:px-8 md:px-12 z-10"
           style={{
             background:
-              "linear-gradient(180deg, #55E8C7 0%, #7eedd5 22%, #b5f5e6 55%, #dafbf1 78%, #F5FFFC 100%)",
+              "linear-gradient(180deg, #55E8C7 0%, #7eedd5 22%, #b5f5e6 55%, #e6f2eb 78%, #F6F2EA 100%)",
           }}
         >
           
@@ -226,7 +225,7 @@ export default function BeyondConversationsSection() {
           </div>
 
           {/* Bottom Edge Gradient Mask */}
-          <div className="absolute bottom-0 inset-x-0 h-16 sm:h-20 bg-gradient-to-t from-[#F5FFFC] via-[#F5FFFC]/90 to-transparent z-30 pointer-events-none" />
+          <div className="absolute bottom-0 inset-x-0 h-16 sm:h-20 bg-gradient-to-t from-[#F6F2EA] via-[#F6F2EA]/90 to-transparent z-30 pointer-events-none" />
         </ContainerSticky>
       </ContainerScroll>
 
@@ -240,13 +239,11 @@ export default function BeyondConversationsSection() {
           </h3>
         </div>
 
-        <a
-          href="#explore"
-          className="inline-flex items-center gap-3 bg-[#101413] hover:bg-[#062A24] text-white font-manrope font-bold text-xs sm:text-sm px-7 py-3.5 sm:py-4 rounded-full shadow-lg shadow-black/15 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group cursor-pointer shrink-0"
+        <div
+          className="inline-flex items-center bg-[#101413] text-white font-manrope font-bold text-xs sm:text-sm px-7 py-3.5 sm:py-4 rounded-full shadow-lg shadow-black/15 select-none cursor-default shrink-0"
         >
-          <span>JOIN HEADSPACE CLUB</span>
-          <ArrowRight className="w-4 h-4 text-[#58E8C5] group-hover:translate-x-1 transition-transform" />
-        </a>
+          <span>HEADSPACE CLUB</span>
+        </div>
       </div>
     </section>
   )

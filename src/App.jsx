@@ -6,6 +6,7 @@ import EpisodesSection from './components/EpisodesSection'
 import BeyondConversationsSection from './components/BeyondConversationsSection'
 import HowToGetInvitedSection from './components/HowToGetInvitedSection'
 import EventsMomentsSection from './components/EventsMomentsSection'
+import FloatingOrbitSection from './components/FloatingOrbitSection'
 import LeadershipSection from './components/LeadershipSection'
 import TeamSection from './components/TeamSection'
 import { CinematicFooter } from '@/components/ui/motion-footer'
@@ -96,7 +97,7 @@ export default function App() {
           id="home"
           className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden selection:bg-[#55E8C7] selection:text-[#111111] pt-14 sm:pt-16"
           style={{
-            background: 'linear-gradient(180deg, #55E8C7 0%, #7eedd5 22%, #b5f5e6 55%, #dafbf1 78%, #F5FFFC 100%)',
+            background: 'linear-gradient(180deg, #55E8C7 0%, #7eedd5 22%, #b5f5e6 55%, #dafbf1 78%, #F6F2EA 100%)',
           }}
         >
           {/* 
@@ -120,7 +121,7 @@ export default function App() {
         {/* 2. ABOUT & COMMUNITY SECTION WITH USER CONTENT & TEAM PHOTO */}
         <AboutSection3 />
 
-        {/* 3. HEADSPACE ORIGINALS — PANORAMA EPISODES SECTION */}
+        {/* 3. HEADSPACE ORIGINALS — 3D CURVED STUDIO COVERFLOW */}
         <EpisodesSection />
 
         {/* 4. BEYOND THE CONVERSATIONS — 3D PERSPECTIVE ANIMATED SCROLL GALLERY */}
@@ -129,16 +130,11 @@ export default function App() {
         {/* 4.2. HOW TO GET INVITED — CLEAN HORIZONTAL TIMELINE */}
         <HowToGetInvitedSection />
 
-        {/* 4.5. EVENTS & MOMENTS — INTERACTIVE EDITORIAL SHOWCASE */}
+        {/* 4.5. EVENTS & MOMENTS — INTERACTIVE EXPANDING ACCORDION SHOWCASE */}
         <EventsMomentsSection />
 
-        {/* 4.8. OPPOSITE-SIDE CURVED PHOTO DIVIDER */}
-        <HowToGetInvitedSection
-          id="events-to-leadership-divider"
-          side="left"
-          imageSrc="/hs_2.jpeg"
-          imageFrame={{ x: -110, y: -175, width: 1060, height: 795 }}
-        />
+        {/* 4.6. CINEMATIC FLOATING IMAGE ORBIT — JOIN HEADSPACE */}
+        <FloatingOrbitSection />
 
         {/* 5. LEADERSHIP & GUIDANCE — EDITORIAL MESSAGES */}
         <LeadershipSection />

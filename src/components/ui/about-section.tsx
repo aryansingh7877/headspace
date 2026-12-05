@@ -160,7 +160,7 @@ export default function AboutSection3() {
         className="absolute top-0 left-0 right-0 h-[46vh] min-h-[320px] max-h-[500px] pointer-events-none z-[5]"
         style={{
           background:
-            "linear-gradient(180deg, #F5FFFC 0%, #eafcf7 12%, rgba(208, 250, 238, 0.94) 24%, rgba(139, 239, 217, 0.72) 38%, rgba(56, 166, 141, 0.44) 54%, rgba(18, 56, 47, 0.24) 72%, rgba(7, 20, 17, 0.1) 86%, rgba(5, 8, 13, 0) 100%)",
+            "linear-gradient(180deg, #F6F2EA 0%, #efeae0 12%, rgba(208, 250, 238, 0.94) 24%, rgba(139, 239, 217, 0.72) 38%, rgba(56, 166, 141, 0.44) 54%, rgba(18, 56, 47, 0.24) 72%, rgba(7, 20, 17, 0.1) 86%, rgba(5, 8, 13, 0) 100%)",
         }}
         aria-hidden="true"
       />
@@ -323,7 +323,22 @@ export default function AboutSection3() {
               </div>
 
               <a
-                href="#explore"
+                href="#join-orbit"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = document.getElementById("join-orbit");
+                  if (!target) return;
+                  const scroller = document.querySelector(".ffm-page");
+                  if (scroller) {
+                    const top =
+                      scroller.scrollTop +
+                      (target.getBoundingClientRect().top -
+                        scroller.getBoundingClientRect().top);
+                    scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+                  } else {
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }}
                 className="inline-flex items-center gap-3 bg-[#55E8C7] hover:bg-white text-[#111111] font-bold text-xs sm:text-sm px-7 py-4 rounded-full shadow-[0_0_20px_rgba(85,232,199,0.4)] hover:shadow-[0_0_30px_rgba(255,255,255,0.6)] transition-all duration-300 group cursor-pointer shrink-0"
               >
                 <span>JOIN THE CLUB</span>

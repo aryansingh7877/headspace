@@ -1,8 +1,9 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { motion } from "framer-motion"
 import TeamLanyardRail, { type LanyardMember } from "@/components/ui/team-lanyard-rail"
+import StudentNominationModal from "@/components/StudentNominationModal"
 import { ArrowUpRight, Sparkles } from "lucide-react"
 
 export const HEADSPACE_TEAM: LanyardMember[] = [
@@ -84,13 +85,15 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
 ]
 
 export default function TeamSection() {
+  const [isNominationOpen, setIsNominationOpen] = useState(false)
+
   return (
     <section
       id="team"
       className="dark relative w-full pt-36 pb-4 sm:pt-44 sm:pb-5 lg:pt-52 lg:pb-6 font-manrope text-white overflow-hidden selection:bg-[#58E8C5] selection:text-[#080C0A]"
       style={{
         background:
-          "linear-gradient(180deg, #F5FFFC 0%, #e7fbf6 5%, #c5f5e9 11%, #88ebd2 18%, #47bd9f 25%, #206352 32%, #0f2c24 39%, #091713 46%, #080B0A 54%, #050706 100%)",
+          "linear-gradient(180deg, #4BDAB6 0%, #39BA9A 10%, #24856D 20%, #164F40 30%, #0D2B23 40%, #081612 48%, #080B0A 56%, #050706 100%)",
       }}
     >
       {/* Visual Transition Glow from light mint into dark metallic studio stage */}
@@ -153,19 +156,26 @@ export default function TeamSection() {
             caption="Hover or swipe along the rail to meet our team. Pull any card down or click to flip."
             action={
               <div className="flex items-center gap-3 mt-1">
-                <a
-                  href="#about"
+                <button
+                  type="button"
+                  onClick={() => setIsNominationOpen(true)}
                   className="inline-flex items-center gap-2 rounded-full bg-white text-[#080C0A] hover:bg-[#58E8C5] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#062A24]" />
                   <span>Join The HEADSPACE Crew</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+                </button>
               </div>
             }
           />
         </motion.div>
       </div>
+
+      {/* Official HeadSpace Club Student Nomination Form Modal */}
+      <StudentNominationModal
+        open={isNominationOpen}
+        onClose={() => setIsNominationOpen(false)}
+      />
     </section>
   )
 }
