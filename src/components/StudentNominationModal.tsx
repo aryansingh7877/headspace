@@ -7,12 +7,21 @@ import {
   CheckCircle2,
   Download,
   Eraser,
+  Loader2,
   PenTool,
   Printer,
   Send,
   Type,
   X,
 } from "lucide-react"
+
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit"
+const DEFAULT_WEB3FORMS_ACCESS_KEY = "963856bb-cd3f-45f7-9ce3-f670bd1535fe"
+
+const WEB3FORMS_ACCESS_KEY = (
+  import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ||
+  DEFAULT_WEB3FORMS_ACCESS_KEY
+).trim()
 
 interface StudentNominationModalProps {
   open: boolean
@@ -63,6 +72,7 @@ export default function StudentNominationModal({
   const [signatureMode, setSignatureMode] = useState<"type" | "draw">("type")
   const [hasDrawnSignature, setHasDrawnSignature] = useState(false)
   const [drawnSignatureDataUrl, setDrawnSignatureDataUrl] = useState<string>("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
@@ -150,8 +160,9 @@ export default function StudentNominationModal({
     setDrawnSignatureDataUrl("")
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
 
     if (!form.name.trim()) {
       setErrorMsg("Please enter your full name.")
@@ -186,8 +197,71 @@ export default function StudentNominationModal({
       setDrawnSignatureDataUrl(canvasRef.current.toDataURL("image/png"))
     }
 
+    if (!WEB3FORMS_ACCESS_KEY) {
+      setErrorMsg(
+        "Web3Forms access key is not configured yet. Please add VITE_WEB3FORMS_ACCESS_KEY in .env.local, or use Print / Save PDF."
+      )
+      return
+    }
+
     setErrorMsg(null)
-    setSubmitted(true)
+    setIsSubmitting(true)
+
+    try {
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `HeadSpace Club Nomination: ${form.role} — ${form.name.trim()} (${form.usn.trim()})`,
+        from_name: "HEADSPACE Club Nomination Form",
+        name: form.name.trim(),
+        usn_or_roll_no: form.usn.trim(),
+        semester: form.semester,
+        role_applied_for: form.role,
+        statement_of_intent: form.statementOfIntent.trim(),
+        relevant_skills_experience: form.relevantSkills.trim() || "—",
+        previous_leadership_roles: form.previousLeadership.trim() || "—",
+        signature_mode: signatureMode === "draw" ? "Hand-drawn (on form)" : "Typed",
+        signature:
+          signatureMode === "type"
+            ? form.typedSignature.trim()
+            : "[Hand-drawn signature signed in browser form]",
+        submitted_at: new Date().toLocaleString(),
+      }
+
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      })
+
+      const rawText = await response.text()
+      let result: { success?: boolean; message?: string } | null = null
+      try {
+        result = JSON.parse(rawText)
+      } catch {
+        // Non-JSON response (for example, an HTML error/challenge page)
+      }
+
+      if (!response.ok || !result?.success) {
+        throw new Error(
+          result?.message || `Server responded with status ${response.status}`
+        )
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Network error while sending your nomination."
+      setErrorMsg(
+        `Could not submit your nomination (${message}). Please try again or use Print / Save PDF.`
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handlePrintForm = () => {
@@ -254,6 +328,7 @@ export default function StudentNominationModal({
   }
 
   const handleResetAndClose = () => {
+    setIsSubmitting(false)
     setSubmitted(false)
     setForm(INITIAL_FORM)
     setHasDrawnSignature(false)
@@ -403,11 +478,11 @@ export default function StudentNominationModal({
                     <CheckCircle2 className="w-8 h-8 text-[#062A24]" />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-extrabold text-[#080C0A]">
-                    Nomination Recorded!
+                    Nomination Submitted!
                   </h3>
                   <p className="text-sm text-[#080C0A]/70 mt-2 max-w-md mx-auto leading-relaxed">
                     Thank you, <span className="font-bold text-[#080C0A]">{form.name}</span> ({form.usn}). Your nomination for{" "}
-                    <span className="font-bold text-[#062A24]">{form.role}</span> has been prepared. You can print or save a PDF copy of your completed official form below.
+                    <span className="font-bold text-[#062A24]">{form.role}</span> has been sent to the HEADSPACE team. You can also print or save a PDF copy of your completed official form below.
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -692,16 +767,27 @@ export default function StudentNominationModal({
                       <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider text-[#080C0A]/65 hover:text-[#080C0A] hover:bg-[#080C0A]/5 transition-colors cursor-pointer"
+                        disabled={isSubmitting}
+                        className="px-4 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider text-[#080C0A]/65 hover:text-[#080C0A] hover:bg-[#080C0A]/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#080C0A] hover:bg-[#062A24] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                        disabled={isSubmitting}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#080C0A] hover:bg-[#062A24] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
                       >
-                        <Send className="w-3.5 h-3.5 text-[#58E8C5]" />
-                        <span>Submit Nomination</span>
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 text-[#58E8C5] animate-spin" />
+                            <span>Submitting...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-3.5 h-3.5 text-[#58E8C5]" />
+                            <span>Submit Nomination</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
