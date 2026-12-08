@@ -34,7 +34,7 @@ const DEFAULT_FRAME: ImageFrame = {
 export default function HowToGetInvitedSection({
   id = "how-to-get-invited",
   side = "right",
-  imageSrc = "/hs8.jpeg",
+  imageSrc = "/optimized/hs8.webp",
   imageFrame = DEFAULT_FRAME,
 }: HowToGetInvitedSectionProps) {
   const uid = useId()
@@ -49,7 +49,7 @@ export default function HowToGetInvitedSection({
   return (
     <section
       id={id}
-      className="relative w-full h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px] xl:h-[640px] flex items-center bg-[#F6F2EA] text-[#080C0A] overflow-hidden"
+      className="relative w-full h-[270px] sm:h-[440px] md:h-[520px] lg:h-[600px] xl:h-[640px] flex items-center bg-[#F6F2EA] text-[#080C0A] overflow-hidden"
     >
       {/* Straight theme-based gradient horizontal line extending into the curved image cusp */}
       <div
@@ -69,8 +69,8 @@ export default function HowToGetInvitedSection({
         viewBox="0 0 780 600"
         fill="none"
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute top-1/2 -translate-y-1/2 h-[92%] sm:h-[94%] w-auto max-w-[78vw] sm:max-w-[62vw] lg:max-w-[52vw] z-10 ${
-          isLeft ? "-left-4 sm:-left-5" : "-right-4 sm:-right-5"
+        className={`pointer-events-none select-none absolute top-1/2 -translate-y-1/2 w-[86vw] sm:w-[62vw] lg:w-[52vw] max-w-[740px] h-auto max-h-[94%] z-10 ${
+          isLeft ? "-left-3 sm:-left-5" : "-right-3 sm:-right-5"
         }`}
       >
         <defs>

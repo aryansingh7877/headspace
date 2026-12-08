@@ -62,6 +62,12 @@ export const InteractiveTravelCard = React.forwardRef<
     const rotateY = useTransform(springX, [-0.5, 0.5], ["-9deg", "9deg"]);
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (
+        typeof window !== "undefined" &&
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ) {
+        return;
+      }
       const rect = e.currentTarget.getBoundingClientRect();
       const { width, height, left, top } = rect;
       const mouseXVal = e.clientX - left;
@@ -105,6 +111,8 @@ export const InteractiveTravelCard = React.forwardRef<
             <img
               src={imageUrl}
               alt={`${title}, ${subtitle}`}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full rounded-2xl object-cover object-center transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
             />
 

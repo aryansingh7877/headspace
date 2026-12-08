@@ -1,8 +1,17 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { ArrowRight } from "lucide-react"
-import StudentNominationModal from "@/components/StudentNominationModal"
+
+const StudentNominationModal = lazy(
+  () => import("@/components/StudentNominationModal")
+)
+
+const preloadNomination = () => {
+  import("@/components/StudentNominationModal").catch(() => {})
+  const img = new Image()
+  img.src = "/optimized/bmsit-letterhead.webp"
+}
 
 interface OrbitPhoto {
   id: string
@@ -13,34 +22,34 @@ interface OrbitPhoto {
 
 // Ring 1 (Inner Solar Orbit): 5 equally spaced real club photos (72° apart)
 const INNER_ORBIT_PHOTOS: OrbitPhoto[] = [
-  { id: "inner-1", src: "/hs11.jpeg", alt: "HEADSPACE Club community moment", tilt: -4 },
-  { id: "inner-2", src: "/hs12.jpeg", alt: "HEADSPACE student meetup", tilt: 5 },
-  { id: "inner-3", src: "/hs13.jpeg", alt: "HEADSPACE campus gathering", tilt: -5 },
-  { id: "inner-4", src: "/hs14.jpeg", alt: "HEADSPACE interactive session", tilt: 4 },
-  { id: "inner-5", src: "/hs15.jpeg", alt: "HEADSPACE club celebration", tilt: -4 },
+  { id: "inner-1", src: "/optimized/hs11.webp", alt: "HEADSPACE Club community moment", tilt: -4 },
+  { id: "inner-2", src: "/optimized/hs12.webp", alt: "HEADSPACE student meetup", tilt: 5 },
+  { id: "inner-3", src: "/optimized/hs13.webp", alt: "HEADSPACE campus gathering", tilt: -5 },
+  { id: "inner-4", src: "/optimized/hs14.webp", alt: "HEADSPACE interactive session", tilt: 4 },
+  { id: "inner-5", src: "/optimized/hs15.webp", alt: "HEADSPACE club celebration", tilt: -4 },
 ]
 
 // Ring 2 (Middle Solar Orbit): 7 equally spaced real club photos (~51.4° apart)
 const MIDDLE_ORBIT_PHOTOS: OrbitPhoto[] = [
-  { id: "mid-1", src: "/hs16.jpeg", alt: "HEADSPACE event memories", tilt: 5 },
-  { id: "mid-2", src: "/hs_3.jpeg", alt: "HEADSPACE interactive club session", tilt: -5 },
-  { id: "mid-3", src: "/hs_4.jpeg", alt: "HEADSPACE workshop discussion", tilt: 4 },
-  { id: "mid-4", src: "/hs_campus_10s.jpg", alt: "HEADSPACE interactive campus game moment", tilt: -6 },
-  { id: "mid-5", src: "/hs8.jpeg", alt: "HEADSPACE team creative collaboration", tilt: 5 },
-  { id: "mid-6", src: "/hs9.jpeg", alt: "HEADSPACE student dialogue", tilt: -4 },
-  { id: "mid-7", src: "/hs10.jpeg", alt: "HEADSPACE community activity", tilt: 4 },
+  { id: "mid-1", src: "/optimized/hs16.webp", alt: "HEADSPACE event memories", tilt: 5 },
+  { id: "mid-2", src: "/optimized/hs_3.webp", alt: "HEADSPACE interactive club session", tilt: -5 },
+  { id: "mid-3", src: "/optimized/hs_4.webp", alt: "HEADSPACE workshop discussion", tilt: 4 },
+  { id: "mid-4", src: "/optimized/hs_campus_10s.webp", alt: "HEADSPACE interactive campus game moment", tilt: -6 },
+  { id: "mid-5", src: "/optimized/hs8.webp", alt: "HEADSPACE team creative collaboration", tilt: 5 },
+  { id: "mid-6", src: "/optimized/hs9.webp", alt: "HEADSPACE student dialogue", tilt: -4 },
+  { id: "mid-7", src: "/optimized/hs10.webp", alt: "HEADSPACE community activity", tilt: 4 },
 ]
 
 // Ring 3 (Outer Solar Orbit): 9 equally spaced real club photos (40° apart)
 const OUTER_ORBIT_PHOTOS: OrbitPhoto[] = [
-  { id: "outer-1", src: "/assets/headspace-team.jpg", alt: "HEADSPACE Club team portrait", tilt: -5 },
-  { id: "outer-2", src: "/hs_1.jpeg", alt: "HEADSPACE campus event gathering", tilt: 5 },
-  { id: "outer-3", src: "/hs_2.jpeg", alt: "HEADSPACE club audience", tilt: -4 },
-  { id: "outer-4", src: "/hs_6.jpeg", alt: "HEADSPACE students collaborating on stage", tilt: 6 },
-  { id: "outer-5", src: "/hs_7.jpeg", alt: "HEADSPACE creative session", tilt: -5 },
-  { id: "outer-6", src: "/hs_moment_clip1.jpg", alt: "HEADSPACE live campus moment", tilt: 4 },
-  { id: "outer-7", src: "/hs_moment_clip3.jpg", alt: "HEADSPACE candid crowd energy", tilt: -6 },
-  { id: "outer-8", src: "/rahul_award.jpg", alt: "HEADSPACE achievement and recognition", tilt: 5 },
+  { id: "outer-1", src: "/optimized/headspace-team.webp", alt: "HEADSPACE Club team portrait", tilt: -5 },
+  { id: "outer-2", src: "/optimized/hs_1.webp", alt: "HEADSPACE campus event gathering", tilt: 5 },
+  { id: "outer-3", src: "/optimized/hs_2.webp", alt: "HEADSPACE club audience", tilt: -4 },
+  { id: "outer-4", src: "/optimized/hs_6.webp", alt: "HEADSPACE students collaborating on stage", tilt: 6 },
+  { id: "outer-5", src: "/optimized/hs_7.webp", alt: "HEADSPACE creative session", tilt: -5 },
+  { id: "outer-6", src: "/optimized/hs_moment_clip1.webp", alt: "HEADSPACE live campus moment", tilt: 4 },
+  { id: "outer-7", src: "/optimized/hs_moment_clip3.webp", alt: "HEADSPACE candid crowd energy", tilt: -6 },
+  { id: "outer-8", src: "/optimized/rahul_award.webp", alt: "HEADSPACE achievement and recognition", tilt: 5 },
   { id: "outer-9", src: "/rahul_winnig.jpeg", alt: "HEADSPACE award moment", tilt: -4 },
 ]
 
@@ -60,13 +69,13 @@ function computeOrbitMetrics(stageW: number, stageH: number): OrbitMetrics {
 
   if (stageW < 640) {
     return {
-      rx1: Math.max(112, Math.min(halfW * 0.48, 145)),
-      ry1: Math.max(104, Math.min(halfH * 0.34, 122)),
-      rx2: Math.max(158, Math.min(halfW * 0.72, 215)),
-      ry2: Math.max(185, Math.min(halfH * 0.6, 210)),
-      rx3: Math.max(204, Math.min(halfW * 0.94, 285)),
-      ry3: Math.max(268, Math.min(halfH * 0.85, 298)),
-      scale: 0.62,
+      rx1: Math.min(halfW * 0.74, 146),
+      ry1: Math.min(halfH * 0.42, 134),
+      rx2: Math.min(halfW * 0.84, 176),
+      ry2: Math.min(halfH * 0.64, 212),
+      rx3: Math.min(halfW * 0.9, 198),
+      ry3: Math.min(halfH * 0.84, 276),
+      scale: 0.48,
     }
   }
 
@@ -99,6 +108,11 @@ export default function FloatingOrbitSection() {
   const middleCardRefs = useRef<(HTMLDivElement | null)[]>([])
   const outerCardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [isNominationOpen, setIsNominationOpen] = useState(false)
+  const pausedByModalRef = useRef(false)
+
+  useEffect(() => {
+    pausedByModalRef.current = isNominationOpen
+  }, [isNominationOpen])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -193,9 +207,13 @@ export default function FloatingOrbitSection() {
 
     const tick = (now: number) => {
       if (!isVisible) return
-      const elapsedSec = (now - startTime) / 1000
-      pausedElapsed = elapsedSec
-      renderFrame(elapsedSec)
+      if (!pausedByModalRef.current) {
+        const elapsedSec = (now - startTime) / 1000
+        pausedElapsed = elapsedSec
+        renderFrame(elapsedSec)
+      } else {
+        startTime = now - pausedElapsed * 1000
+      }
       rafId = requestAnimationFrame(tick)
     }
 
@@ -216,7 +234,7 @@ export default function FloatingOrbitSection() {
       ref={sectionRef}
       id="join-orbit"
       aria-label="Join Headspace Club"
-      className="relative w-full h-[700px] sm:h-[880px] lg:h-[1040px] overflow-hidden select-none flex items-center justify-center font-manrope text-[#080C0A]"
+      className="relative w-full h-[600px] sm:h-[840px] lg:h-[980px] overflow-hidden select-none flex items-center justify-center font-manrope text-[#080C0A]"
       style={{
         background:
           "linear-gradient(180deg, #F6F2EA 0%, #f3efe6 14%, #efeae0 50%, #f3efe6 86%, #F6F2EA 100%)",
@@ -316,14 +334,17 @@ export default function FloatingOrbitSection() {
 
         <button
           type="button"
+          onPointerEnter={preloadNomination}
+          onTouchStart={preloadNomination}
+          onFocus={preloadNomination}
           onClick={() => setIsNominationOpen(true)}
-          className="group relative inline-flex items-center gap-3.5 sm:gap-4 rounded-full bg-[#080C0A] hover:bg-[#062A24] border border-[#062A24]/20 pl-2.5 pr-7 sm:pl-3 sm:pr-9 py-2.5 sm:py-3 shadow-[0_20px_50px_rgba(6,42,36,0.28),0_0_0_6px_rgba(88,232,197,0.16)] hover:shadow-[0_24px_60px_rgba(6,42,36,0.34),0_0_0_8px_rgba(88,232,197,0.28)] transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] cursor-pointer"
+          className="group relative inline-flex items-center gap-2 sm:gap-4 rounded-full bg-[#080C0A] hover:bg-[#062A24] border border-[#062A24]/20 pl-1.5 pr-4 sm:pl-3 sm:pr-9 py-1.5 sm:py-3 shadow-[0_20px_50px_rgba(6,42,36,0.28),0_0_0_6px_rgba(88,232,197,0.16)] hover:shadow-[0_24px_60px_rgba(6,42,36,0.34),0_0_0_8px_rgba(88,232,197,0.28)] transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] cursor-pointer"
         >
-          <span className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#58E8C5] text-[#080C0A] shadow-[0_0_18px_rgba(88,232,197,0.55)] transition-transform duration-300 group-hover:scale-105">
-            <ArrowRight className="w-5 h-5 stroke-[2.4] transition-transform duration-300 group-hover:translate-x-0.5" />
+          <span className="flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-[#58E8C5] text-[#080C0A] shadow-[0_0_18px_rgba(88,232,197,0.55)] transition-transform duration-300 group-hover:scale-105">
+            <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.4] transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>
 
-          <span className="text-sm sm:text-base md:text-[17px] font-extrabold tracking-[0.12em] uppercase text-white">
+          <span className="text-[11px] sm:text-base md:text-[17px] font-extrabold tracking-[0.09em] sm:tracking-[0.12em] uppercase text-white whitespace-nowrap">
             JOIN HEADSPACE
           </span>
         </button>
@@ -348,10 +369,14 @@ export default function FloatingOrbitSection() {
       />
 
       {/* Opens Official Student Nomination Form when clicked */}
-      <StudentNominationModal
-        open={isNominationOpen}
-        onClose={() => setIsNominationOpen(false)}
-      />
+      {isNominationOpen && (
+        <Suspense fallback={null}>
+          <StudentNominationModal
+            open={isNominationOpen}
+            onClose={() => setIsNominationOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }

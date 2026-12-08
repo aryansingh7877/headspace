@@ -1,10 +1,19 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { Suspense, lazy, useState } from "react"
 import { motion } from "framer-motion"
 import TeamLanyardRail, { type LanyardMember } from "@/components/ui/team-lanyard-rail"
-import StudentNominationModal from "@/components/StudentNominationModal"
 import { ArrowUpRight, Sparkles } from "lucide-react"
+
+const StudentNominationModal = lazy(
+  () => import("@/components/StudentNominationModal")
+)
+
+const preloadNomination = () => {
+  import("@/components/StudentNominationModal").catch(() => {})
+  const img = new Image()
+  img.src = "/optimized/bmsit-letterhead.webp"
+}
 
 export const HEADSPACE_TEAM: LanyardMember[] = [
   {
@@ -14,7 +23,7 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
     team: "HEADSPACE · BMSIT",
     tone: 1, // #58E8C5 - HEADSPACE Signature Mint
     drop: 10,
-    image: "/chetan_hs.jpeg",
+    image: "/optimized/chetan_hs.webp",
     bio: "Leading the vision and creative direction of HEADSPACE. Driving conversations, student collaborations, and community initiatives across campus.",
     tags: ["President", "Founder", "Vision"],
     links: [
@@ -29,7 +38,7 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
     team: "HEADSPACE · BMSIT",
     tone: 2, // #10B981 - Emerald Green
     drop: 22,
-    image: "/rahul_hs.jpeg",
+    image: "/optimized/rahul_hs.webp",
     bio: "Orchestrating club operations, event planning, and institutional coordination. Keeping the engine running behind every episode and meet.",
     tags: ["General Secretary", "Operations", "Coordination"],
     links: [
@@ -44,7 +53,7 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
     team: "HEADSPACE · BMSIT",
     tone: 3, // #F59E0B - Warm Amber
     drop: 5,
-    image: "/srigouri.jpeg",
+    image: "/optimized/srigouri.webp",
     bio: "Managing financial logistics, sponsorship budgets, and resource allocation to turn creative ideas into impactful campus productions.",
     tags: ["Treasurer", "Finance", "Strategy"],
     links: [
@@ -59,7 +68,7 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
     team: "HEADSPACE · BMSIT",
     tone: 4, // #8B5CF6 - Vivid Purple
     drop: 18,
-    image: "/aryansinghpic.jpeg",
+    image: "/optimized/aryansinghpic.webp",
     bio: "Directing visual storytelling, video production, photography, and brand presence across digital platforms and live stage setups.",
     tags: ["Media Head", "Production", "Visuals"],
     links: [
@@ -74,7 +83,7 @@ export const HEADSPACE_TEAM: LanyardMember[] = [
     team: "HEADSPACE · BMSIT",
     tone: 5, // #F43F5E - Coral Rose
     drop: 8,
-    image: "/rohinipic.jpeg",
+    image: "/optimized/rohinipic.webp",
     bio: "Curating episode themes, scripting thought-provoking dialogues, and mentoring student hosts in the studio mic booth.",
     tags: ["Podcast", "Host", "Content"],
     links: [
@@ -90,7 +99,8 @@ export default function TeamSection() {
   return (
     <section
       id="team"
-      className="dark relative w-full pt-36 pb-4 sm:pt-44 sm:pb-5 lg:pt-52 lg:pb-6 font-manrope text-white overflow-hidden selection:bg-[#58E8C5] selection:text-[#080C0A]"
+      data-nav-theme="dark"
+      className="dark relative w-full pt-24 pb-4 sm:pt-40 sm:pb-5 lg:pt-52 lg:pb-6 font-manrope text-white overflow-hidden selection:bg-[#58E8C5] selection:text-[#080C0A]"
       style={{
         background:
           "linear-gradient(180deg, #4BDAB6 0%, #39BA9A 10%, #24856D 20%, #164F40 30%, #0D2B23 40%, #081612 48%, #080B0A 56%, #050706 100%)",
@@ -150,7 +160,7 @@ export default function TeamSection() {
         >
           <TeamLanyardRail
             items={HEADSPACE_TEAM}
-            autoplay={true}
+            autoplay={!isNominationOpen}
             interval={3200}
             className="bg-transparent"
             caption="Hover or swipe along the rail to meet our team. Pull any card down or click to flip."
@@ -158,6 +168,9 @@ export default function TeamSection() {
               <div className="flex items-center gap-3 mt-1">
                 <button
                   type="button"
+                  onPointerEnter={preloadNomination}
+                  onTouchStart={preloadNomination}
+                  onFocus={preloadNomination}
                   onClick={() => setIsNominationOpen(true)}
                   className="inline-flex items-center gap-2 rounded-full bg-white text-[#080C0A] hover:bg-[#58E8C5] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
                 >
@@ -172,10 +185,14 @@ export default function TeamSection() {
       </div>
 
       {/* Official HeadSpace Club Student Nomination Form Modal */}
-      <StudentNominationModal
-        open={isNominationOpen}
-        onClose={() => setIsNominationOpen(false)}
-      />
+      {isNominationOpen && (
+        <Suspense fallback={null}>
+          <StudentNominationModal
+            open={isNominationOpen}
+            onClose={() => setIsNominationOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }

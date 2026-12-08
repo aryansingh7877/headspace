@@ -38,11 +38,13 @@ export default function AboutSection3() {
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
 
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const videoDurationRef = useRef(0);
   const isSeekingRef = useRef(false);
+  const isInViewRef = useRef(false);
 
   // High-performance non-overlapping seek: avoids clogging the browser video decoder pipeline
   const requestFrameSeek = () => {
@@ -71,8 +73,27 @@ export default function AboutSection3() {
     }
   };
 
-  // 1. Initialize & Handle Video Metadata + Controlled Seeked Event
+  // 1. Progressive video loading & Metadata + Controlled Seeked Event
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadVideo(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    preloadObserver.observe(container);
+
+    return () => preloadObserver.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -101,13 +122,20 @@ export default function AboutSection3() {
       video.removeEventListener("loadedmetadata", handleLoadedMetadata);
       video.removeEventListener("seeked", handleSeeked);
     };
-  }, []);
+  }, [shouldLoadVideo]);
 
-  // 2. High-Performance RAF Loop for Silky Smooth Scrubbing
+  // 2. High-Performance RAF Loop for Silky Smooth Scrubbing (only active when visible)
   useEffect(() => {
-    let rafId: number;
+    const container = containerRef.current;
+    if (!container) return;
+
+    let rafId = 0;
 
     const scrubLoop = () => {
+      if (!isInViewRef.current) {
+        rafId = 0;
+        return;
+      }
       const diff = targetProgressRef.current - currentProgressRef.current;
 
       // Smooth lerp: matches Lenis momentum scroll curve
@@ -119,8 +147,21 @@ export default function AboutSection3() {
       rafId = requestAnimationFrame(scrubLoop);
     };
 
-    rafId = requestAnimationFrame(scrubLoop);
-    return () => cancelAnimationFrame(rafId);
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && !rafId) {
+          rafId = requestAnimationFrame(scrubLoop);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    viewObserver.observe(container);
+
+    return () => {
+      viewObserver.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // 3. Scroll Listener: Maps Scroll Position to Video Progress
@@ -152,12 +193,13 @@ export default function AboutSection3() {
   return (
     <section
       id="about"
+      data-nav-theme="dark"
       ref={containerRef}
-      className="relative w-full min-h-[300vh] bg-[#05080d] text-white font-manrope selection:bg-[#55E8C7] selection:text-[#111111]"
+      className="relative w-full min-h-[240vh] sm:min-h-[300vh] bg-[#05080d] text-white font-manrope selection:bg-[#55E8C7] selection:text-[#111111]"
     >
       {/* Seamless Top Transition: Long eased mint-to-dark studio dissolve matching Hero #F5FFFC */}
       <div
-        className="absolute top-0 left-0 right-0 h-[46vh] min-h-[320px] max-h-[500px] pointer-events-none z-[5]"
+        className="absolute top-0 left-0 right-0 h-[28vh] min-h-[180px] sm:h-[46vh] sm:min-h-[320px] max-h-[500px] pointer-events-none z-[5]"
         style={{
           background:
             "linear-gradient(180deg, #F6F2EA 0%, #efeae0 12%, rgba(208, 250, 238, 0.94) 24%, rgba(139, 239, 217, 0.72) 38%, rgba(56, 166, 141, 0.44) 54%, rgba(18, 56, 47, 0.24) 72%, rgba(7, 20, 17, 0.1) 86%, rgba(5, 8, 13, 0) 100%)",
@@ -174,11 +216,12 @@ export default function AboutSection3() {
       <div className="sticky top-0 left-0 w-full h-screen overflow-hidden pointer-events-none z-0">
         <video
           ref={videoRef}
-          src="/The_camera_continues_moving_forward_ad1cf467_1080p-watermark-removed.mp4"
+          src={shouldLoadVideo ? "/optimized/about-bg-720p.mp4" : undefined}
+          poster="/optimized/about-poster.webp"
           className="w-full h-full object-cover object-center scale-[1.015] transform-gpu will-change-[filter,transform] filter contrast-[1.06] brightness-[1.04] saturate-[1.12]"
           playsInline
           muted
-          preload="auto"
+          preload={shouldLoadVideo ? "auto" : "none"}
           aria-hidden="true"
         />
 
@@ -202,10 +245,10 @@ export default function AboutSection3() {
         {/* ========================================================================= */}
         {/* SECTION 01: OUR PURPOSE & VISION */}
         {/* ========================================================================= */}
-        <section className="min-h-screen w-full flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 py-20">
+        <section className="min-h-[75vh] sm:min-h-screen w-full flex flex-col justify-center items-center px-5 sm:px-8 md:px-16 py-16 sm:py-20">
           <div className="max-w-4xl mx-auto w-full text-center">
             {/* Main Title Reveal */}
-            <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+            <h2 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] leading-[1.12]">
               More than a podcast.
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#55E8C7] via-white to-[#55E8C7]">
                 A community of curious minds.
@@ -217,14 +260,14 @@ export default function AboutSection3() {
         {/* ========================================================================= */}
         {/* SECTION 02: OUR COMMUNITY & REAL TEAM SHOWCASE */}
         {/* ========================================================================= */}
-        <section className="min-h-screen w-full flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 pt-20 pb-10 sm:pb-12">
+        <section className="min-h-[75vh] sm:min-h-screen w-full flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 pt-12 sm:pt-20 pb-8 sm:pb-12">
           <div className="max-w-5xl mx-auto w-full">
             {/* 3D Tilt Image Card with Multi-layer Parallax Elevation */}
             <InteractiveTravelCard
               title="HEADSPACE Core Members"
               subtitle="A place for curious minds, creative thinkers, storytellers and innovators to connect and grow together."
               badge="THE CREW BEHIND THE MIC"
-              imageUrl="/assets/headspace-team.jpg"
+              imageUrl="/optimized/headspace-team.webp"
               href="#explore"
               actionText="JOIN THE CLUB"
             >
@@ -277,10 +320,10 @@ export default function AboutSection3() {
         {/* ========================================================================= */}
         {/* SECTION 03: WHAT WE DO & THE HORIZON ACTION */}
         {/* ========================================================================= */}
-        <section className="min-h-screen w-full flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 pt-10 pb-20">
+        <section className="min-h-[80vh] sm:min-h-screen w-full flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 pt-8 sm:pt-10 pb-16 sm:pb-20">
           <div className="max-w-5xl mx-auto w-full">
             {/* Three Pillar Cards */}
-            <div className="grid md:grid-cols-3 gap-6 mb-10 sm:mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-12">
               {PILLAR_CARDS.map((card) => (
                 <motion.div
                   key={card.eyebrow}
@@ -311,13 +354,13 @@ export default function AboutSection3() {
             </p>
 
             {/* Closing Statement Banner with Call to Action */}
-            <div className="rounded-3xl bg-black/75 backdrop-blur-xl border border-[#55E8C7]/50 p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_0_50px_rgba(85,232,199,0.18)]">
+            <div className="rounded-3xl bg-black/75 backdrop-blur-xl border border-[#55E8C7]/50 p-5 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 shadow-[0_0_50px_rgba(85,232,199,0.18)] text-center md:text-left">
               <div>
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#55E8C7] mb-1">
+                <div className="flex items-center justify-center md:justify-start gap-2 text-xs font-mono uppercase tracking-widest text-[#55E8C7] mb-1">
                   <Sparkles className="w-4 h-4 text-[#55E8C7]" />
                   HEADSPACE CLUB 2026
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                <p className="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
                   “Curious minds. Different perspectives. One community.”
                 </p>
               </div>
@@ -339,7 +382,7 @@ export default function AboutSection3() {
                     target.scrollIntoView({ behavior: "smooth", block: "start" });
                   }
                 }}
-                className="inline-flex items-center gap-3 bg-[#55E8C7] hover:bg-white text-[#111111] font-bold text-xs sm:text-sm px-7 py-4 rounded-full shadow-[0_0_20px_rgba(85,232,199,0.4)] hover:shadow-[0_0_30px_rgba(255,255,255,0.6)] transition-all duration-300 group cursor-pointer shrink-0"
+                className="w-full md:w-auto justify-center inline-flex items-center gap-3 bg-[#55E8C7] hover:bg-white text-[#111111] font-bold text-xs sm:text-sm px-7 py-4 rounded-full shadow-[0_0_20px_rgba(85,232,199,0.4)] hover:shadow-[0_0_30px_rgba(255,255,255,0.6)] transition-all duration-300 group cursor-pointer shrink-0"
               >
                 <span>JOIN THE CLUB</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -352,7 +395,7 @@ export default function AboutSection3() {
 
       {/* Seamless Bottom Transition: Long eased dark-to-mint dissolve into Episodes #55E8C7 */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-[44vh] min-h-[300px] max-h-[480px] pointer-events-none z-[5]"
+        className="absolute bottom-0 left-0 right-0 h-[28vh] min-h-[180px] sm:h-[44vh] sm:min-h-[300px] max-h-[480px] pointer-events-none z-[5]"
         style={{
           background:
             "linear-gradient(180deg, rgba(85, 232, 197, 0) 0%, rgba(10, 28, 24, 0.14) 16%, rgba(25, 76, 64, 0.36) 34%, rgba(52, 152, 129, 0.64) 54%, rgba(85, 232, 197, 0.88) 76%, rgba(85, 232, 197, 0.98) 90%, #55E8C7 100%)",

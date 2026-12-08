@@ -119,6 +119,7 @@ export function CurvedAudioMarquee({ className }: CurvedAudioMarqueeProps) {
     if (typeof window === "undefined") return;
     let isCancelled = false;
     let mm: gsap.MatchMedia | null = null;
+    let io: IntersectionObserver | null = null;
 
     const initAnimations = () => {
       if (isCancelled) return;
@@ -160,8 +161,9 @@ export function CurvedAudioMarquee({ className }: CurvedAudioMarqueeProps) {
           );
 
           // Gentle floating motion on the central audio waveform capsule
+          let capsuleTween: gsap.core.Tween | null = null;
           if (capsuleGroupRef.current) {
-            gsap.to(capsuleGroupRef.current, {
+            capsuleTween = gsap.to(capsuleGroupRef.current, {
               y: -3.5,
               duration: 2.9,
               ease: "sine.inOut",
@@ -197,6 +199,20 @@ export function CurvedAudioMarquee({ className }: CurvedAudioMarqueeProps) {
             );
             barTweensRef.current.push(tween);
           });
+
+          // Pause off-screen SVG animations to save CPU/battery until near viewport
+          if (containerRef.current) {
+            io = new IntersectionObserver(
+              ([entry]) => {
+                const active = entry.isIntersecting;
+                marqueeTweenRef.current?.paused(!active);
+                capsuleTween?.paused(!active);
+                barTweensRef.current.forEach((t) => t.paused(!active));
+              },
+              { rootMargin: "200px 0px" }
+            );
+            io.observe(containerRef.current);
+          }
         }
       );
     };
@@ -209,6 +225,7 @@ export function CurvedAudioMarquee({ className }: CurvedAudioMarqueeProps) {
 
     return () => {
       isCancelled = true;
+      io?.disconnect();
       marqueeTweenRef.current = null;
       barTweensRef.current = [];
       mm?.revert();
@@ -262,10 +279,10 @@ export function CurvedAudioMarquee({ className }: CurvedAudioMarqueeProps) {
         aria-hidden="true"
       />
 
-      <div className="relative w-full h-[235px] sm:h-[310px] md:h-[370px] lg:h-[31vw] lg:max-h-[540px]">
+      <div className="relative w-full aspect-[1400/430] min-h-[145px] sm:aspect-auto sm:h-[310px] md:h-[370px] lg:h-[31vw] lg:max-h-[540px]">
         <svg
           viewBox="0 0 1400 430"
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio="xMidYMid meet"
           className="block w-full h-full overflow-visible"
           role="img"
           aria-label="HEADSPACE curved studio marquee: Curious minds, real impact. Conversations that matter. Ideas worth sharing. Voices that inspire. Think. Speak. Connect."

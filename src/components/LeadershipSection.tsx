@@ -22,7 +22,7 @@ const LEADERS: LeaderProfile[] = [
     institution: "BMS Institute of Technology & Management",
     quote:
       "Clubs like HEADSPACE play an important role in shaping well-rounded individuals. They provide students with a platform to explore ideas, express themselves, collaborate, and develop leadership beyond the classroom. I am pleased to see students taking initiatives that transform curiosity into meaningful experiences. My best wishes to the HEADSPACE team for creating an environment where young minds can learn, connect, and grow.",
-    imageSrc: "/principal_hd.jpg",
+    imageSrc: "/optimized/principal_hd.webp",
     fallbackSrc: "/principle.jpg",
   },
   {
@@ -32,7 +32,7 @@ const LEADERS: LeaderProfile[] = [
     institution: "BMS Institute of Technology & Management",
     quote:
       "HEADSPACE is more than just a club; it is a space where ideas find their voice and creativity meets collaboration. Through conversations, podcasts, events, and student-led initiatives, it encourages learners to think differently, build confidence, and discover their potential. I look forward to seeing HEADSPACE inspire more students to share perspectives, embrace new ideas, and create meaningful impact.",
-    imageSrc: "/hod_new.jpg",
+    imageSrc: "/optimized/hod_new.webp",
     fallbackSrc: "/hod_hd.jpg",
   },
 ]
@@ -48,7 +48,7 @@ function CurvedGradientEdge({ side }: { side: "left" | "right" }) {
       aria-hidden="true"
       className={`pointer-events-none absolute inset-y-0 ${
         isLeft ? "left-0" : "right-0"
-      } z-[1] w-[140px] sm:w-[210px] md:w-[270px] lg:w-[330px] xl:w-[370px] overflow-hidden`}
+      } z-[1] w-[72px] sm:w-[210px] md:w-[270px] lg:w-[330px] xl:w-[370px] overflow-hidden`}
     >
       <svg
         viewBox="0 0 360 900"
@@ -247,7 +247,7 @@ export default function LeadershipSection() {
 
               <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-7 lg:gap-9">
                 {/* LEFT SIDE: Faculty Portrait */}
-                <div className="shrink-0">
+                <div className="shrink-0 mx-auto sm:mx-0">
                   <div className="w-24 h-28 sm:w-28 sm:h-32 md:w-32 md:h-36 rounded-2xl overflow-hidden bg-[#103C32]/35 border border-white/15 shadow-[0_12px_28px_rgba(0,0,0,0.45)]">
                     <img
                       src={leader.imageSrc}
@@ -279,9 +279,9 @@ export default function LeadershipSection() {
                     <h3 className="text-[15px] sm:text-base font-bold text-[#F3F1E9] tracking-tight">
                       {leader.name}
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#24B98A] font-medium mt-0.5 leading-snug">
-                      {leader.designation}
-                      <span className="text-[#DCE9DF]/45 mx-2">·</span>
+                    <p className="text-xs sm:text-[13px] text-[#24B98A] font-medium mt-0.5 leading-snug flex flex-wrap items-center gap-x-2">
+                      <span>{leader.designation}</span>
+                      <span className="text-[#DCE9DF]/45 hidden sm:inline">·</span>
                       <span className="text-[#DCE9DF]/70 font-normal">
                         {leader.institution}
                       </span>

@@ -199,8 +199,8 @@ function YouTubeTheaterModal({
               />
             </div>
 
-            <div className="px-5 sm:px-7 py-3 bg-[#060A09] border-t border-white/10 flex items-center justify-between gap-4 text-white">
-              <p className="text-xs text-[#DCE9DF]/70 truncate">
+            <div className="px-4 sm:px-7 py-3 bg-[#060A09] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-white">
+              <p className="text-xs text-[#DCE9DF]/70 truncate max-w-full sm:max-w-[72%]">
                 With {episode.guest} · {episode.tag}
               </p>
               <a
@@ -403,7 +403,7 @@ export default function EpisodesSection() {
           </div>
 
           {/* Live Video Details (updates automatically on center glide or card hover) */}
-          <div className="lg:col-span-5 text-left flex flex-col items-start justify-end lg:border-l lg:border-[#062A24]/20 lg:pl-7 min-h-[116px]">
+          <div className="lg:col-span-5 text-left flex flex-col items-start justify-end lg:border-l lg:border-[#062A24]/20 lg:pl-7 min-h-[136px] sm:min-h-[116px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeEp.id}
@@ -484,6 +484,8 @@ export default function EpisodesSection() {
                 }}
                 src={ep.thumbnailUrl}
                 alt={ep.title}
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   const t = e.currentTarget;
                   if (t.src !== ep.fallbackThumbnailUrl) t.src = ep.fallbackThumbnailUrl;

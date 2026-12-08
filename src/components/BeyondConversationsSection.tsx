@@ -22,22 +22,22 @@ interface GalleryImageItem {
 // Column 1: College Events, Hackathons, Technical Workshops, Campus Activities
 const COLUMN_1_IMAGES: GalleryImageItem[] = [
   {
-    src: "/hs8.jpeg",
+    src: "/optimized/hs8.webp",
     title: "Student Presentations & Hackathons",
     category: "CAMPUS ACTIVITIES",
   },
   {
-    src: "/hs_7.jpeg",
+    src: "/optimized/hs_7.webp",
     title: "Behind The Scenes & Camera Craft",
     category: "STUDIO CRAFT",
   },
   {
-    src: "/hs_6.jpeg",
+    src: "/optimized/hs_6.webp",
     title: "Collaborative Sprints & Workshops",
     category: "TECHNICAL WORKSHOPS",
   },
   {
-    src: "/hs_campus_5s.jpg",
+    src: "/optimized/hs_campus_5s.webp",
     title: "Multidisciplinary College Events",
     category: "COLLEGE EVENTS",
   },
@@ -46,22 +46,22 @@ const COLUMN_1_IMAGES: GalleryImageItem[] = [
 // Column 2: Podcast Recording Sessions, Guest Talks, Team Collaboration
 const COLUMN_2_IMAGES: GalleryImageItem[] = [
   {
-    src: "/hs_1.jpeg",
+    src: "/optimized/hs_1.webp",
     title: "The Crew Behind The Mic",
     category: "CORE TEAM",
   },
   {
-    src: "/hs_3.jpeg",
+    src: "/optimized/hs_3.webp",
     title: "Live Studio Recording Sessions",
     category: "PODCAST PRODUCTION",
   },
   {
-    src: "/hs_moment_clip3.jpg",
+    src: "/optimized/hs_moment_clip3.webp",
     title: "Industry Conversations & Open Mics",
     category: "COMMUNITY IMPACT",
   },
   {
-    src: "/hs10.jpeg",
+    src: "/optimized/hs10.webp",
     title: "Team Ideation & Hack Days",
     category: "TEAM COLLABORATION",
   },
@@ -70,22 +70,22 @@ const COLUMN_2_IMAGES: GalleryImageItem[] = [
 // Column 3: Competitions, Student Presentations, Audience & Community
 const COLUMN_3_IMAGES: GalleryImageItem[] = [
   {
-    src: "/hs9.jpeg",
+    src: "/optimized/hs9.webp",
     title: "Stage Keynotes & Interactive Talks",
     category: "STUDENT PRESENTATIONS",
   },
   {
-    src: "/hs10.jpeg",
+    src: "/optimized/hs10.webp",
     title: "Packed Audiences & Live Energy",
     category: "EVENT AUDIENCES",
   },
   {
-    src: "/hs_6.jpeg",
+    src: "/optimized/hs_6.webp",
     title: "Annual Tech Festivals & Mixers",
     category: "COMPETITIONS",
   },
   {
-    src: "/hs8.jpeg",
+    src: "/optimized/hs8.webp",
     title: "Creative Community Celebrations",
     category: "CAMPUS CELEBRATIONS",
   },
@@ -110,9 +110,9 @@ export default function BeyondConversationsSection() {
       {/* ========================================================================= */}
       {/* PERFECT FRAME STICKY SCENE (HEADER + 3D GALLERY BOUNDED WITHIN VIEWPORT)  */}
       {/* ========================================================================= */}
-      <ContainerScroll className="relative h-[210vh]">
+      <ContainerScroll className="relative h-[160vh] sm:h-[210vh]">
         <ContainerSticky
-          className="h-screen w-full flex flex-col justify-between overflow-hidden pt-20 sm:pt-24 pb-4 sm:pb-6 px-4 sm:px-8 md:px-12 z-10"
+          className="h-[100dvh] sm:h-screen w-full flex flex-col justify-between overflow-hidden pt-16 sm:pt-24 pb-4 sm:pb-6 px-4 sm:px-8 md:px-12 z-10"
           style={{
             background:
               "linear-gradient(180deg, #55E8C7 0%, #7eedd5 22%, #b5f5e6 55%, #e6f2eb 78%, #F6F2EA 100%)",
@@ -196,8 +196,8 @@ export default function BeyondConversationsSection() {
                 ))}
               </GalleryCol>
 
-              {/* COLUMN 3: The Impact & Audiences */}
-              <GalleryCol yRange={["-3%", "5%"]} className="pt-8 sm:pt-10">
+              {/* COLUMN 3: The Impact & Audiences (shown on tablet/desktop 3-col layout) */}
+              <GalleryCol yRange={["-3%", "5%"]} className="hidden sm:flex pt-8 sm:pt-10">
                 {COLUMN_3_IMAGES.map((item, index) => (
                   <div
                     key={`col3-${index}`}
@@ -232,7 +232,7 @@ export default function BeyondConversationsSection() {
       {/* ========================================================================= */}
       {/* 3. SECTION FOOTER & COMMUNITY INVITATION                                   */}
       {/* ========================================================================= */}
-      <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-8 md:px-12 py-14 sm:py-16 border-t border-[#080C0A]/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div className="relative z-20 max-w-7xl mx-auto px-5 sm:px-8 md:px-12 py-10 sm:py-16 border-t border-[#080C0A]/10 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-center sm:text-left">
         <div>
           <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#080C0A] tracking-[-0.03em]">
             Every curious mind has a home here.

@@ -413,6 +413,7 @@ export function TeamLanyardRail({
   const [focusIndex, setFocusIndex] = React.useState(0);
   const [reduced, setReduced] = React.useState(false);
   const [playing, setPlaying] = React.useState(autoplay);
+  const [inView, setInView] = React.useState(false);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, mode: "", kind: "", lastX: 0, lastY: 0, lastT: 0, v: 0, swipe: 0, angle: 0, hoverX: 0, hoverT: 0, hoverHit: -1 });
   const valid = (value: number | null | undefined) => (value === null || value === undefined || value < 0 || value >= count ? null : value);
@@ -454,6 +455,17 @@ export function TeamLanyardRail({
 
   React.useEffect(() => { setPlaying(autoplay); }, [autoplay]);
 
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, []);
+
   React.useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -461,7 +473,7 @@ export function TeamLanyardRail({
       const n = Math.max(1, live.current.count);
       const railW = Math.min(MAX_W, (width - 40) / (n * RAIL_PITCH_MIN + 0.4));
       const carousel = railW < MIN_RAIL_W;
-      const W = Math.round((carousel ? clamp(width * 0.34, 108, 128) : railW) * 4) / 4;
+      const W = Math.round((carousel ? clamp(width * 0.38, 118, 142) : railW) * 4) / 4;
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && old.W === W ? old : { width, W, carousel }));
     };
     measure(stage.clientWidth);
@@ -732,7 +744,7 @@ export function TeamLanyardRail({
   const stop = React.useCallback(() => setPlaying(false), []);
 
   React.useEffect(() => {
-    if (!playing || reduced || count === 0 || !ready) return;
+    if (!playing || !inView || reduced || count === 0 || !ready) return;
     let timer = 0;
     function front(index: number) {
       setActive(index);
@@ -745,7 +757,7 @@ export function TeamLanyardRail({
     const current = live.current.active;
     timer = current === null ? window.setTimeout(() => front(0), FIRST_DELAY) : window.setTimeout(() => flip(current), FLIP_DELAY);
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, count, ready, interval, setActive, setFlipped]);
+  }, [playing, inView, reduced, count, ready, interval, setActive, setFlipped]);
 
   React.useEffect(() => {
     if (flipped === null) return;
@@ -974,7 +986,16 @@ export function TeamLanyardRail({
         aria-label={heading ?? "Team"}
         aria-roledescription="lanyard rail"
         className="relative mt-4 w-full touch-pan-y select-none"
-        style={{ height: g.height, overflowX: "clip" }}
+        style={{
+          height: g.height,
+          overflowX: "clip",
+          ...(size.carousel
+            ? {
+                maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+                WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+              }
+            : {}),
+        }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
@@ -1104,12 +1125,7 @@ export function TeamLanyardRail({
           );
         })}
 
-        {size.carousel && (
-          <>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-50 w-12 bg-gradient-to-r from-background from-25% to-transparent" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-50 w-12 bg-gradient-to-l from-background from-25% to-transparent" />
-          </>
-        )}
+        {/* Carousel edge fade handled via seamless CSS maskImage on stage */}
       </div>
 
       {size.carousel && count > 1 && (

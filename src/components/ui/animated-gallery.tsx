@@ -69,7 +69,11 @@ export const ContainerScroll = ({
 
     const scrollTarget = el.closest(".ffm-page") || window
 
+    let isVisible = false
+    let rafPending = false
+
     const updateScroll = () => {
+      rafPending = false
       if (!scrollRef.current) return
       const rect = scrollRef.current.getBoundingClientRect()
       const windowHeight = window.innerHeight
@@ -89,20 +93,29 @@ export const ContainerScroll = ({
       motionProgress.set(rawProgress)
     }
 
-    scrollTarget.addEventListener("scroll", updateScroll, { passive: true })
+    const onScrollOrResize = () => {
+      if (!isVisible || rafPending) return
+      rafPending = true
+      requestAnimationFrame(updateScroll)
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting
+        if (isVisible) updateScroll()
+      },
+      { rootMargin: "200px 0px" }
+    )
+    io.observe(el)
+
+    scrollTarget.addEventListener("scroll", onScrollOrResize, { passive: true })
+    window.addEventListener("resize", onScrollOrResize, { passive: true })
     updateScroll()
 
-    // Animation frame listener for maximum responsiveness with Lenis lerping
-    let rafId: number
-    const onFrame = () => {
-      updateScroll()
-      rafId = requestAnimationFrame(onFrame)
-    }
-    rafId = requestAnimationFrame(onFrame)
-
     return () => {
-      scrollTarget.removeEventListener("scroll", updateScroll)
-      cancelAnimationFrame(rafId)
+      io.disconnect()
+      scrollTarget.removeEventListener("scroll", onScrollOrResize)
+      window.removeEventListener("resize", onScrollOrResize)
     }
   }, [motionProgress])
 
@@ -163,7 +176,7 @@ export const GalleryContainer = ({
   return (
     <motion.div
       className={cn(
-        "relative grid size-full grid-cols-3 gap-2.5 sm:gap-4 rounded-2xl will-change-transform",
+        "relative grid size-full grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 rounded-2xl will-change-transform",
         className
       )}
       style={{

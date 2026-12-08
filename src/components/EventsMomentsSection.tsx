@@ -32,25 +32,25 @@ const EVENTS: EventConfig[] = [
     index: "01",
     title: "TECHRACHNA",
     shortLabel: "TECHRACHANA",
-    poster: "/TECHRACHNA_HS.jpeg",
-    backdropImage: "/rahul_award.jpg",
+    poster: "/optimized/TECHRACHNA_HS.webp",
+    backdropImage: "/optimized/rahul_award.webp",
     items: [
       {
         title: "Symbiosis: Human Ingenuity & AI",
         url: "https://www.linkedin.com/pulse/symbiosis-where-human-ingenuity-meets-artificial-intelligence-m-qe7pc/",
-        image: "/harish_article.jpg",
+        image: "/optimized/harish_article.webp",
         objectPosition: "center 15%",
       },
       {
         title: "Beyond Layoffs & AI in 2026",
         url: "https://www.linkedin.com/pulse/beyond-layoffs-ai-whats-really-happening-tech-jobs-2026-harish-t-vi2jc/",
-        image: "/tanmay_article.jpg",
+        image: "/optimized/tanmay_article.webp",
         objectPosition: "center center",
       },
       {
         title: "Ethics of AI & Tech Burnout",
         url: "https://www.linkedin.com/pulse/ethics-al-tech-burnout-we-building-smart-systems-unhealty-jangir-mcczc/",
-        image: "/rahul_award.jpg",
+        image: "/optimized/rahul_award.webp",
         objectPosition: "center 30%",
       },
     ],
@@ -60,22 +60,22 @@ const EVENTS: EventConfig[] = [
     index: "02",
     title: "WRONG TURN",
     shortLabel: "WRONG TURN",
-    poster: "/WRONG_TURN.jpeg",
-    backdropImage: "/hs_moment_clip3.jpg",
+    poster: "/optimized/WRONG_TURN.webp",
+    backdropImage: "/optimized/hs_moment_clip3.webp",
     items: [
       {
         title: "Candid Reactions & Crowd Energy",
-        image: "/hs_moment_clip3.jpg",
+        image: "/optimized/hs_moment_clip3.webp",
         objectPosition: "center 20%",
       },
       {
         title: "Unscripted Campus Exchanges",
-        image: "/hs_campus_10s.jpg",
+        image: "/optimized/hs_campus_10s.webp",
         objectPosition: "center 25%",
       },
       {
         title: "Open Stage & Spontaneous Ideas",
-        image: "/hs8.jpeg",
+        image: "/optimized/hs8.webp",
         objectPosition: "center 60%",
       },
     ],
@@ -85,22 +85,22 @@ const EVENTS: EventConfig[] = [
     index: "03",
     title: "HEADSPACE PODCAST",
     shortLabel: "HEADSPACE PODCAST",
-    poster: "/PODCAST_HS.jpeg",
-    backdropImage: "/hs_2.jpeg",
+    poster: "/optimized/PODCAST_HS.webp",
+    backdropImage: "/optimized/hs_2.webp",
     items: [
       {
         title: "In-Studio Guest Discourse",
-        image: "/hs_2.jpeg",
+        image: "/optimized/hs_2.webp",
         objectPosition: "center 40%",
       },
       {
         title: "Behind The Microphone & Console",
-        image: "/hs_3.jpeg",
+        image: "/optimized/hs_3.webp",
         objectPosition: "center 55%",
       },
       {
         title: "Stories That Spark Meaningful Change",
-        image: "/hs10.jpeg",
+        image: "/optimized/hs10.webp",
         objectPosition: "center 45%",
       },
     ],
@@ -157,7 +157,7 @@ function MediaLightbox({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="absolute -top-2 -right-2 sm:top-0 sm:right-0 z-10 w-10 h-10 rounded-full bg-[#0C1411] border border-white/20 text-white hover:bg-[#55E8C7] hover:text-[#080C0A] flex items-center justify-center transition-colors shadow-xl cursor-pointer"
+              className="absolute top-2 right-2 sm:top-0 sm:right-0 z-10 w-10 h-10 rounded-full bg-[#0C1411] border border-white/20 text-white hover:bg-[#55E8C7] hover:text-[#080C0A] flex items-center justify-center transition-colors shadow-xl cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -190,7 +190,7 @@ export default function EventsMomentsSection() {
     <section
       id="events"
       aria-labelledby="events-heading"
-      className="relative z-10 w-full -mt-10 sm:-mt-16 lg:-mt-24 pt-2 sm:pt-4 lg:pt-6 pb-28 sm:pb-36 lg:pb-44 font-manrope text-[#080C0A] overflow-hidden selection:bg-[#101413] selection:text-[#55E8C7]"
+      className="relative z-10 w-full -mt-10 sm:-mt-16 lg:-mt-24 pt-2 sm:pt-4 lg:pt-6 pb-16 sm:pb-32 lg:pb-44 font-manrope text-[#080C0A] overflow-hidden selection:bg-[#101413] selection:text-[#55E8C7]"
     >
       {/* Seamless #F6F2EA backdrop starting below the negative top-margin overlap so the curved photo above is never clipped */}
       <div
@@ -372,25 +372,27 @@ export default function EventsMomentsSection() {
                           title: item.title,
                         })
                       }
-                      className="group relative h-[280px] sm:h-[360px] lg:h-[395px] w-full sm:w-[265px] lg:w-[295px] shrink-0 rounded-2xl overflow-hidden bg-[#060B09] border border-white/15 p-2.5 flex items-center justify-center cursor-pointer shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+                      className="group relative h-[240px] sm:h-[360px] lg:h-[395px] w-full sm:w-[265px] lg:w-[295px] shrink-0 rounded-2xl overflow-hidden bg-[#060B09] border border-white/15 p-2.5 flex items-center justify-center cursor-pointer shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
                     >
                       <img
                         src={item.poster}
                         alt={`${item.title} Official Poster`}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain rounded-xl transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </button>
 
                     {/* Clean Minimal Event Typography on Right */}
-                    <div className="relative z-10 flex-1 min-w-0 flex flex-col items-start justify-center text-left">
+                    <div className="relative z-10 flex-1 min-w-0 flex flex-col items-start justify-center text-left w-full">
                       <span
                         aria-hidden="true"
-                        className="hs-striped-num hs-striped-num-lg text-[84px] sm:text-[108px] lg:text-[132px] select-none mb-2 sm:mb-3"
+                        className="hs-striped-num hs-striped-num-lg text-[72px] sm:text-[108px] lg:text-[132px] select-none mb-2 sm:mb-3"
                       >
                         {item.index}
                       </span>
 
-                      <h3 className="hs-footer-grad-text text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.03em] leading-[1.08] uppercase">
+                      <h3 className="hs-footer-grad-text text-2xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.03em] leading-[1.08] uppercase">
                         {item.title}
                       </h3>
 

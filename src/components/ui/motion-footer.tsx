@@ -504,6 +504,7 @@ export function CinematicFooter() {
 
       <footer
         id="footer"
+        data-nav-theme="dark"
         ref={footerRef}
         className="relative w-full flex flex-col overflow-hidden bg-[#080B0A] text-[#F5F7F6] font-manrope selection:bg-[#62E8C5] selection:text-[#080B0A] cinematic-footer-wrapper"
       >
@@ -591,22 +592,22 @@ export function CinematicFooter() {
                 as="a"
                 href="#podcast"
                 onClick={(e) => smoothScrollToTarget(e, "#podcast")}
-                className="footer-glass-pill w-full sm:w-auto px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-[#F5F7F6] font-bold text-xs sm:text-sm tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2.5 group"
+                className="footer-glass-pill w-full sm:w-auto px-5 sm:px-9 py-3.5 sm:py-4 rounded-full text-[#F5F7F6] font-bold text-[11px] sm:text-sm tracking-[0.08em] sm:tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2 sm:gap-2.5 whitespace-nowrap group"
               >
-                <Headphones className="w-4 h-4 text-[#62E8C5] transition-transform duration-300 group-hover:scale-110" />
+                <Headphones className="w-4 h-4 text-[#62E8C5] transition-transform duration-300 group-hover:scale-110 shrink-0" />
                 <span>EXPLORE EPISODES</span>
-                <ArrowUpRight className="w-4 h-4 text-[#A5F5E1]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-[#A5F5E1]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
               </MagneticButton>
 
               <MagneticButton
                 as="a"
                 href="#join-orbit"
                 onClick={(e) => smoothScrollToTarget(e, "#join-orbit")}
-                className="footer-glass-pill w-full sm:w-auto px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-[#F5F7F6] font-bold text-xs sm:text-sm tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2.5 group"
+                className="footer-glass-pill w-full sm:w-auto px-5 sm:px-9 py-3.5 sm:py-4 rounded-full text-[#F5F7F6] font-bold text-[11px] sm:text-sm tracking-[0.08em] sm:tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2 sm:gap-2.5 whitespace-nowrap group"
               >
-                <Sparkles className="w-4 h-4 text-[#62E8C5] transition-transform duration-300 group-hover:rotate-12" />
+                <Sparkles className="w-4 h-4 text-[#62E8C5] transition-transform duration-300 group-hover:rotate-12 shrink-0" />
                 <span>BECOME A PART OF HEADSPACE</span>
-                <ArrowUpRight className="w-4 h-4 text-[#A5F5E1]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-[#A5F5E1]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
               </MagneticButton>
             </div>
           </div>

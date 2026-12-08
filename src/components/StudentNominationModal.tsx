@@ -227,14 +227,23 @@ export default function StudentNominationModal({
         submitted_at: new Date().toLocaleString(),
       }
 
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-      })
+      const controller = new AbortController()
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000)
+
+      let response: Response
+      try {
+        response = await fetch(WEB3FORMS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        })
+      } finally {
+        window.clearTimeout(timeoutId)
+      }
 
       const rawText = await response.text()
       let result: { success?: boolean; message?: string } | null = null
@@ -252,10 +261,12 @@ export default function StudentNominationModal({
 
       setSubmitted(true)
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : "Network error while sending your nomination."
+      const isTimeout = err instanceof DOMException && err.name === "AbortError"
+      const message = isTimeout
+        ? "Request timed out after 15 seconds"
+        : err instanceof Error && err.message
+        ? err.message
+        : "Network error while sending your nomination."
       setErrorMsg(
         `Could not submit your nomination (${message}). Please try again or use Print / Save PDF.`
       )
@@ -346,21 +357,21 @@ export default function StudentNominationModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.15 }}
           data-lenis-prevent
           onClick={onClose}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-5 md:p-6 overflow-y-auto font-manrope"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 sm:backdrop-blur-md p-2.5 sm:p-5 md:p-6 overflow-y-auto font-manrope"
           role="dialog"
           aria-modal="true"
           aria-labelledby="nomination-form-title"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 18 }}
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 18 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl bg-white text-[#080C0A] shadow-[0_30px_90px_rgba(0,0,0,0.45)] border border-[#062A24]/15 overflow-hidden"
+            className="relative w-full max-w-3xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl bg-white text-[#080C0A] shadow-[0_30px_90px_rgba(0,0,0,0.45)] border border-[#062A24]/15 overflow-hidden"
           >
             {/* Top Bar with Premium Hiring Marquee & Quick Actions */}
             <div className="relative flex items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#080B0A] text-white border-b border-[#62E8C5]/20 shrink-0 overflow-hidden">
@@ -427,10 +438,11 @@ export default function StudentNominationModal({
                 <a
                   href="/StudentNominationForm.docx"
                   download="HeadSpace_Student_Nomination_Form.docx"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono font-semibold text-white/90 transition-colors"
+                  aria-label="Download DOCX form"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono font-semibold text-white/90 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 text-[#58E8C5]" />
-                  <span>DOCX</span>
+                  <span className="hidden sm:inline">DOCX</span>
                 </a>
                 <button
                   type="button"
@@ -449,11 +461,14 @@ export default function StudentNominationModal({
               className="flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-7 bg-[#FAFDFC]"
             >
               {/* Official BMSIT Letterhead Banner */}
-              <div className="bg-white rounded-2xl border border-[#062A24]/10 p-4 sm:p-6 shadow-sm mb-6">
+              <div className="bg-white rounded-2xl border border-[#062A24]/10 p-3.5 sm:p-6 shadow-sm mb-5 sm:mb-6">
                 <img
-                  src="/bmsit-letterhead.png"
+                  src="/optimized/bmsit-letterhead.webp"
+                  width="1100"
+                  height="266"
+                  decoding="async"
                   alt="BMS Institute of Technology & Management — Autonomous Institution Under VTU, Yelahanka, Bengaluru - 560119"
-                  className="w-full h-auto object-contain mx-auto max-h-28 sm:max-h-32 select-none"
+                  className="w-full h-auto object-contain mx-auto max-h-24 sm:max-h-32 select-none"
                 />
                 <div className="mt-4 pt-4 border-t border-[#062A24]/10 text-center">
                   <p className="text-sm sm:text-base font-bold text-[#080C0A] tracking-tight">

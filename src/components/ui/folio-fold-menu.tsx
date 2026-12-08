@@ -34,10 +34,11 @@ export type FolioFoldMenuProps = {
 
 // #region pose
 /** Where the page sits when folded. Reduced motion drops the tilt and the scale. */
-export function foldPose(reduced: boolean) {
+export function foldPose(reduced: boolean, isMobile = false) {
+  const yPercent = isMobile ? 52 : 34
   return reduced
-    ? { yPercent: 34, scale: 1, rotationX: 0, borderRadius: 20 }
-    : { yPercent: 34, scale: 0.94, rotationX: 10, borderRadius: 20 }
+    ? { yPercent, scale: 1, rotationX: 0, borderRadius: 20 }
+    : { yPercent, scale: isMobile ? 0.92 : 0.94, rotationX: isMobile ? 7 : 10, borderRadius: 20 }
 }
 
 /** Link stagger in seconds: quicker per link as the list grows, capped overall. */
@@ -55,23 +56,24 @@ export function foldTiming(reduced: boolean) {
 // #endregion
 
 const CSS =
-  ".ffm-root{position:relative;width:100%;overflow:hidden;isolation:isolate;background:#0d0c0a;color:#f3eee5;container-type:inline-size;font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
-  ".ffm-bar{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,3cqw,40px);pointer-events:none}" +
+  ".ffm-root{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#0d0c0a;color:#f3eee5;container-type:inline-size;font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+  ".ffm-bar{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px clamp(16px,3cqw,40px);background:transparent;pointer-events:none;transition:background .28s ease,backdrop-filter .28s ease,border-color .28s ease,padding .28s ease;border-bottom:1px solid transparent}" +
   ".ffm-bar>*{pointer-events:auto}" +
-  ".ffm-brand{font-size:15px;letter-spacing:.01em;font-weight:600;color:#111111;transition:color .3s}" +
-  ".ffm-root[data-open] .ffm-brand{color:#f6f1e8}" +
-  ".ffm-btn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 14px;border:0;border-radius:999px;background:transparent;color:#111111;font:600 13px/1 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.01em;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .3s}" +
+  ".ffm-bar-right{display:flex;align-items:center;gap:14px;flex-shrink:0;min-width:0}" +
+  ".ffm-brand{font-size:15px;letter-spacing:.01em;font-weight:600;color:#111111;transition:color .3s;min-width:0}" +
+  ".ffm-root[data-open] .ffm-brand,.ffm-root[data-surface='dark']:not([data-open]) .ffm-brand{color:#f6f1e8}" +
+  ".ffm-btn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 14px;border:0;border-radius:999px;background:transparent;color:#111111;font:600 13px/1 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.01em;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .3s;flex-shrink:0}" +
   ".ffm-btn:active{transform:scale(.96)}" +
   ".ffm-btn:focus-visible{outline:2px solid var(--ffm-accent);outline-offset:3px}" +
-  ".ffm-root[data-open] .ffm-btn{color:#f6f1e8}" +
+  ".ffm-root[data-open] .ffm-btn,.ffm-root[data-surface='dark']:not([data-open]) .ffm-btn{color:#f6f1e8}" +
   ".ffm-btnlabel{position:relative;display:block;height:14px;overflow:hidden}" +
   ".ffm-btnlabel>span{display:block;height:14px;line-height:14px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}" +
   ".ffm-root[data-open] .ffm-btnlabel>span{transform:translateY(-100%)}" +
-  ".ffm-burger{position:relative;width:34px;height:34px;border-radius:999px;background:#111111;transition:background .3s}" +
-  ".ffm-root[data-open] .ffm-burger{background:var(--ffm-accent)}" +
+  ".ffm-burger{position:relative;width:34px;height:34px;border-radius:999px;background:#111111;transition:background .3s;flex-shrink:0}" +
+  ".ffm-root[data-open] .ffm-burger,.ffm-root[data-surface='dark']:not([data-open]) .ffm-burger{background:var(--ffm-accent)}" +
   ".ffm-burger>i{position:absolute;left:10px;right:10px;height:1.8px;border-radius:2px;background:#ffffff;transition:transform .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1),background .3s}" +
   ".ffm-burger>i:first-child{top:13px}.ffm-burger>i:last-child{top:19px}" +
-  ".ffm-root[data-open] .ffm-burger>i{background:#111111}" +
+  ".ffm-root[data-open] .ffm-burger>i,.ffm-root[data-surface='dark']:not([data-open]) .ffm-burger>i{background:#111111}" +
   ".ffm-root[data-open] .ffm-burger>i:first-child{top:16px;transform:rotate(45deg)}" +
   ".ffm-root[data-open] .ffm-burger>i:last-child{top:16px;transform:rotate(-45deg)}" +
   ".ffm-menu{position:absolute;z-index:1;left:0;right:0;top:0;height:34%;display:flex;align-items:center;justify-content:center;padding:56px clamp(18px,3cqw,40px) 0}" +
@@ -85,7 +87,8 @@ const CSS =
   ".ffm-page::-webkit-scrollbar{display:none;width:0;height:0}" +
   ".ffm-root[data-open] .ffm-page{cursor:pointer}" +
   ".ffm-edge{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}" +
-  "@container (max-width:640px){.ffm-links{flex-direction:column;align-items:center}.ffm-menu{height:46%}.ffm-link{font-size:30px}}" +
+  "@container (max-width:640px){.ffm-bar{padding:12px 14px}.ffm-root[data-scrolled]:not([data-open]) .ffm-bar{padding-top:10px;padding-bottom:10px;background:rgba(246,242,234,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:rgba(17,17,17,0.08)}.ffm-root[data-scrolled][data-surface='dark']:not([data-open]) .ffm-bar{background:rgba(8,11,10,0.78);border-bottom-color:rgba(85,232,199,0.14)}.ffm-bar-right{gap:8px}.ffm-btn{height:34px;padding:0 3px 0 8px;gap:6px;font-size:12px}.ffm-burger{width:30px;height:30px}.ffm-burger>i{left:8px;right:8px}.ffm-burger>i:first-child{top:11px}.ffm-burger>i:last-child{top:17px}.ffm-root[data-open] .ffm-burger>i:first-child,.ffm-root[data-open] .ffm-burger>i:last-child{top:14px}.ffm-links{flex-direction:column;align-items:center;row-gap:2px}.ffm-menu{height:52%;padding:60px 16px 10px}.ffm-link{font-size:clamp(21px,5.6vw,27px);padding:4px 8px}}" +
+  "@container (max-width:360px){.ffm-btn{padding:0 2px}.ffm-btnlabel{display:none}}" +
   "@media (prefers-reduced-motion:reduce){.ffm-btnlabel>span,.ffm-burger,.ffm-burger>i,.ffm-link{transition-duration:.01ms}}"
 
 export default function FolioFoldMenu({
@@ -101,6 +104,8 @@ export default function FolioFoldMenu({
   onOpenChange,
 }: FolioFoldMenuProps) {
   const [open, setOpen] = React.useState(defaultOpen)
+  const [scrolled, setScrolled] = React.useState(false)
+  const [surface, setSurface] = React.useState<"light" | "dark">("light")
   const root = React.useRef(null as HTMLDivElement | null)
   const menu = React.useRef(null as HTMLElement | null)
   const btn = React.useRef(null as HTMLButtonElement | null)
@@ -135,7 +140,28 @@ export default function FolioFoldMenu({
     }
     rafId = requestAnimationFrame(update)
 
+    // Track scroll state and whether the top bar sits over a dark section
+    const updateBarState = () => {
+      const isScrolled = el.scrollTop > 24
+      setScrolled((prev) => (prev === isScrolled ? prev : isScrolled))
+
+      const darkSections = el.querySelectorAll<HTMLElement>("[data-nav-theme='dark']")
+      let onDark = false
+      for (let i = 0; i < darkSections.length; i++) {
+        const r = darkSections[i].getBoundingClientRect()
+        if (r.top <= 44 && r.bottom > 44) {
+          onDark = true
+          break
+        }
+      }
+      setSurface((prev) => ((onDark ? "dark" : "light") === prev ? prev : onDark ? "dark" : "light"))
+    }
+
+    el.addEventListener("scroll", updateBarState, { passive: true })
+    updateBarState()
+
     return () => {
+      el.removeEventListener("scroll", updateBarState)
       cancelAnimationFrame(rafId)
       lenis.destroy()
     }
@@ -165,8 +191,9 @@ export default function FolioFoldMenu({
     if (!el) return
     const c = gsap.context(() => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const isMobile = (el.clientWidth || window.innerWidth) <= 640
       if (defaultOpen) {
-        gsap.set(".ffm-page", { ...foldPose(reduced), transformPerspective: 1400 })
+        gsap.set(".ffm-page", { ...foldPose(reduced, isMobile), transformPerspective: 1400 })
         gsap.set(".ffm-edge", { opacity: 1 })
       } else {
         gsap.set(".ffm-li", { opacity: 0, y: reduced ? 0 : 14 })
@@ -190,12 +217,13 @@ export default function FolioFoldMenu({
     if (!c) return
     c.add(() => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const isMobile = ((root.current?.clientWidth || window.innerWidth) <= 640)
       const T = foldTiming(reduced)
       const stagger = linkStagger(links.length)
       gsap.killTweensOf(".ffm-page, .ffm-edge, .ffm-li")
       if (open) {
         // Ease-out from the first frame: the page is already moving when the click lands.
-        gsap.to(".ffm-page", { ...foldPose(reduced), transformPerspective: 1400, duration: T.open, ease: "power3.out" })
+        gsap.to(".ffm-page", { ...foldPose(reduced, isMobile), transformPerspective: 1400, duration: T.open, ease: "power3.out" })
         gsap.to(".ffm-edge", { opacity: 1, duration: T.open, ease: "power1.out" })
         gsap.to(".ffm-li", { opacity: 1, y: 0, duration: T.linkIn, ease: "power2.out", stagger, delay: T.linksAt })
       } else {
@@ -229,6 +257,8 @@ export default function FolioFoldMenu({
       className={"ffm-root" + (className ? " " + className : "")}
       style={{ height, ["--ffm-accent" as string]: accent }}
       data-open={open ? "" : undefined}
+      data-scrolled={scrolled ? "" : undefined}
+      data-surface={surface}
     >
       <style>{CSS}</style>
 
@@ -243,12 +273,21 @@ export default function FolioFoldMenu({
                   if (link.href?.startsWith("#")) {
                     e.preventDefault()
                     set(false)
-                    const target = document.querySelector(link.href)
-                    if (target) {
-                      setTimeout(() => {
-                        lenisRef.current?.scrollTo(target, { offset: 0, duration: 1.2 })
-                      }, 250)
-                    }
+                    const href = link.href
+                    setTimeout(() => {
+                      const target = document.querySelector(href) as HTMLElement | null
+                      if (!target) return
+                      lenisRef.current?.start()
+                      if (lenisRef.current) {
+                        lenisRef.current.scrollTo(target, { offset: -12, duration: 1.1 })
+                      } else if (pageRef.current) {
+                        const top =
+                          pageRef.current.scrollTop +
+                          (target.getBoundingClientRect().top - pageRef.current.getBoundingClientRect().top) -
+                          12
+                        pageRef.current.scrollTo({ top: Math.max(0, top), behavior: "smooth" })
+                      }
+                    }, 260)
                   }
                   onNavigate?.(link, i)
                 }}
@@ -267,7 +306,7 @@ export default function FolioFoldMenu({
 
       <header className="ffm-bar">
         <div className="ffm-brand">{brand}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+        <div className="ffm-bar-right">
           {actions}
           <button
             ref={btn}
